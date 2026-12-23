@@ -1,11 +1,11 @@
 {
-  "source": "initial-baseline",
+  "source": "opinet-github-actions",
   "region": "대구",
-  "updatedAt": "2026.12.23 기준 참고 시세 (Actions 실행 시 자동 갱신)",
+  "updatedAt": "2026-12-23 12:34 KST",
   "dateLabel": "2026.12.23",
   "prices": {
-    "gasoline": 1785,
-    "diesel": 1775,
-    "lpg": 1198.44
+    "gasoline": 1823.68,
+    "diesel": 1817.61,
+    "lpg": 1208.44
   }
 }
