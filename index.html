@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>아파트 관리사무소 업무용 교통비(유류비) 계산기</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #dfe5ec;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --green-soft: #e2efda;
+      --peach-soft: #fce4d6;
+      --blue-soft: #d9e2f3;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    header.app-header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    header.app-header h1 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    header.app-header p {
+      margin: 0;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .header-meta {
+      text-align: right;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.14);
+      padding: 8px 12px;
+      border-radius: 10px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .tab-btn:not(.active) .badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .header-meta { text-align: left; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .notice-box {
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      color: #78350f;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      margin-bottom: 14px;
+    }
+
+    .info-box {
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      margin-bottom: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="month"],
+    select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .fuel-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .fuel-pill {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: all 0.15s ease;
+    }
+
+    .fuel-pill.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: #eef2f6;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 2px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .transport-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .transport-btn {
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .transport-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .transit-only { display: none; }
+    .is-transit .car-only { display: none !important; }
+    .is-transit .transit-only { display: block; }
+    .is-transit .transit-only-grid { display: flex; flex-direction: column; gap: 5px; }
+    .transit-only-grid { display: none; }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .chip-btn {
+      border: 1px solid #cbd5e1;
+      background: var(--surface-alt);
+      color: #334155;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .result-box {
+      background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .result-total-label {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .result-total {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+      margin: 2px 0 12px;
+    }
+
+    .result-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13px;
+      border-top: 1px dashed #cbd5e1;
+      padding-top: 12px;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .result-row .k { color: var(--text-muted); }
+    .result-row .v { font-weight: 600; text-align: right; }
+
+    .compare-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      font-size: 12px;
+    }
+
+    .compare-box strong { color: var(--accent); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline { background: #fff; color: var(--text); border-color: #cbd5e1; }
+    .btn-outline:hover { background: var(--surface-alt); border-color: #94a3b8; }
+    .btn-danger { background: #fff; color: var(--danger); border-color: #fecaca; }
+    .btn-danger:hover { background: var(--danger-soft); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn-block { width: 100%; }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 10px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #334155;
+      white-space: nowrap;
+    }
+
+    td.num, th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    td.center, th.center { text-align: center; }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .cell-green { background: var(--green-soft); }
+    .cell-peach { background: var(--peach-soft); }
+    .cell-blue { background: var(--blue-soft); }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 700px) {
+      .summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .stat {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .stat .label { font-size: 11.5px; color: var(--text-muted); margin-bottom: 4px; }
+    .stat .value { font-size: 18px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+
+    .muted { color: var(--text-muted); font-size: 12px; }
+    .mono { font-variant-numeric: tabular-nums; }
+
+    a.ext-link {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    a.ext-link:hover { text-decoration: underline; }
+
+    .inline-input {
+      width: 96px !important;
+      padding: 5px 7px !important;
+      text-align: right;
+      font-size: 13px !important;
+    }
+
+    .kakao-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .kakao-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .kakao-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fee500;
+      color: #191919;
+    }
+
+    .kakao-status {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .kakao-status.ok { color: #0f766e; font-weight: 600; }
+    .kakao-status.err { color: var(--danger); font-weight: 600; }
+
+    .input-with-btn {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .input-with-btn input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .search-wrap {
+      position: relative;
+    }
+
+    .search-results {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+      z-index: 40;
+      max-height: 240px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .search-results.open { display: block; }
+
+    .search-item {
+      padding: 9px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+    }
+
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover { background: var(--primary-soft); }
+    .search-item .name { font-weight: 600; font-size: 13px; color: var(--text); }
+    .search-item .addr { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+    .coord-hint {
+      font-size: 11px;
+      color: #0f766e;
+      min-height: 15px;
+    }
+
+    details.api-settings {
+      margin-top: 8px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    details.api-settings summary {
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      list-style: none;
+    }
+
+    details.api-settings summary::before { content: "⚙ "; }
+
+    .print-only { display: none; }
+
+    @media print {
+      body { background: #fff; font-size: 12px; }
+      .container { max-width: none; padding: 0; }
+      header.app-header, .tabs, .no-print { display: none !important; }
+      .panel { display: none !important; }
+      #panel-history { display: block !important; }
+      .card { border: none; box-shadow: none; padding: 0; }
+      .print-only { display: block !important; }
+      .print-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 16px;
+        border-bottom: 2px solid #1e293b;
+        padding-bottom: 10px;
+      }
+      .print-header h2 { margin: 0; font-size: 20px; }
+      .approval-box {
+        border-collapse: collapse;
+        width: auto;
+      }
+      .approval-box th, .approval-box td {
+        border: 1px solid #334155;
+        text-align: center;
+        padding: 4px 14px;
+        font-size: 11px;
+      }
+      .approval-box td { height: 48px; }
+      th, td { border-color: #64748b !important; padding: 6px 7px !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="app-header">
+      <div>
+        <h1>아파트 관리사무소 업무용 교통비(유류비) 계산기</h1>
+        <p>한양수자인 기준 파일(2026년 12월 적용) 및 공무원 여비규정 공인 연비 비교 지원</p>
+      </div>
+      <div class="header-meta">
+        <div>적용기간: <strong id="metaPeriod">2026.12.01 ~ 12.31</strong></div>
+        <div>유가 기준: <strong id="metaPriceBase">2026.11 대구 평균</strong></div>
+      </div>
+    </header>
+
+    <div class="tabs no-print">
+      <button class="tab-btn active" data-tab="calc">유류비 계산기</button>
+      <button class="tab-btn" data-tab="rates">유류비 기준표 (단가 설정)</button>
+      <button class="tab-btn" data-tab="distances">기준 거리표 관리</button>
+      <button class="tab-btn" data-tab="history">청구 내역 · 정산서 <span class="badge" id="historyCount">0</span></button>
+    </div>
+
+    <!-- 1. 계산기 -->
+    <section id="panel-calc" class="panel active">
+      <div class="grid-2" id="calcGrid">
+        <div class="card">
+          <div class="card-title">
+            <span>출장 정보 및 이동 구간 입력</span>
+            <div class="mode-switch car-only" role="group" aria-label="계산 기준 선택">
+              <button class="mode-btn active" data-mode="office" title="첨부 엑셀 기준: 소모품(엔진오일·타이어) 유지비 포함">관리사무소 기준</button>
+              <button class="mode-btn" data-mode="gov" title="인사혁신처 공무원 여비규정 공인 연비(소모품비 제외)">공무원 여비규정</button>
+            </div>
+          </div>
+
+          <div class="transport-switch" role="group" aria-label="이동 수단 선택">
+            <button type="button" class="transport-btn active" data-transport="car">🚗 차량 (자차 유류비)</button>
+            <button type="button" class="transport-btn" data-transport="transit">🚌 대중교통 (버스·지하철·택시)</button>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="tripDate">출발일 (출장일자)</label>
+              <input type="date" id="tripDate" />
+            </div>
+            <div class="form-group">
+              <label for="driverName">담당자 / 직책 (선택)</label>
+              <input type="text" id="driverName" placeholder="예: 관리소장, 시설과장" />
+            </div>
+
+            <div class="form-group full car-only">
+              <label>차량 유종 선택</label>
+              <div class="fuel-pills" id="fuelPills"></div>
+            </div>
+
+            <div class="form-group full transit-only">
+              <label>대중교통 수단 선택 (대구 성인 교통카드 기준)</label>
+              <div class="fuel-pills" id="transitPills">
+                <button type="button" class="fuel-pill active" data-transit="bus" data-fare="1500">시내버스 (1,500원)</button>
+                <button type="button" class="fuel-pill" data-transit="subway" data-fare="1500">도시철도 (1,500원)</button>
+                <button type="button" class="fuel-pill" data-transit="express" data-fare="1950">급행·직행버스 (1,950원)</button>
+                <button type="button" class="fuel-pill" data-transit="token" data-fare="1700">1회용 승차권 (1,700원)</button>
+                <button type="button" class="fuel-pill" data-transit="taxi" data-fare="0">택시·기타 실비</button>
+              </div>
+              <div class="muted" style="margin-top:6px;">
+                ※ 대구 시내버스는 현금 승차가 폐지되어 교통카드(1,500원) 기준이며, 하차 후 30분 이내 무료 환승이 적용됩니다.
+              </div>
+            </div>
+
+            <div class="form-group full car-only">
+              <label>기준 거리표 빠른 선택 (왕복 / 편도)</label>
+              <div class="preset-chips" id="presetChips"></div>
+            </div>
+
+            <div class="form-group full car-only">
+              <div class="kakao-box">
+                <div class="kakao-header">
+                  <div>
+                    <span class="kakao-badge">Kakao</span>
+                    <strong style="font-size:13px; margin-left:4px;">주소검색 · 실제 주행거리 자동 계산</strong>
+                  </div>
+                  <div class="actions">
+                    <button type="button" class="btn btn-primary btn-sm" id="btnKakaoRoute">실제 거리 계산</button>
+                    <a class="btn btn-outline btn-sm" id="linkKakaoMap" href="https://map.kakao.com/" target="_blank" rel="noopener">카카오맵 ↗</a>
+                  </div>
+                </div>
+                <div class="muted" style="line-height:1.45;">
+                  출발지·도착지 입력 후 <strong>검색</strong>으로 위치를 고르고 <strong>실제 거리 계산</strong>을 누르면, 가는 길·오는 길 실제 도로 거리(km)와 통행료가 자동 반영됩니다.
+                </div>
+                <div class="kakao-status" id="kakaoStatus"></div>
+
+                <details class="api-settings" id="kakaoKeyDetails">
+                  <summary>카카오 REST API 키 설정 (<span id="kakaoKeyBadge">미입력</span>)</summary>
+                  <div style="margin-top:8px;">
+                    <div class="input-with-btn">
+                      <input type="password" id="kakaoApiKeyInput" placeholder="카카오 REST API 키 입력 (이 브라우저에만 저장)" autocomplete="off" />
+                      <button type="button" class="btn btn-primary btn-sm" id="btnSaveKakaoKey">저장</button>
+                      <button type="button" class="btn btn-danger btn-sm" id="btnClearKakaoKey">삭제</button>
+                    </div>
+                    <div class="muted" style="margin-top:6px; line-height:1.45;">
+                      • 발급: <a class="ext-link" href="https://developers.kakao.com" target="_blank" rel="noopener">developers.kakao.com ↗</a> → 내 애플리케이션 → 앱 키 → <strong>REST API 키</strong><br />
+                      • 콘솔에서 <strong>카카오맵(로컬)</strong>과 <strong>카카오모빌리티 길찾기</strong> 사용 설정이 필요합니다.<br />
+                      • 키는 외부 서버가 아닌 현재 브라우저(<code>localStorage</code>)에만 저장됩니다.
+                    </div>
+                  </div>
+                </details>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="origin">출발지 (이름 또는 주소)</label>
+              <div class="search-wrap">
+                <div class="input-with-btn">
+                  <input type="text" id="origin" value="한양 수자인" placeholder="예: 한양수자인, 대구 달서구 구마로 230" />
+                  <button type="button" class="btn btn-outline btn-sm" id="btnSearchOrigin">검색</button>
+                </div>
+                <div class="search-results" id="originResults"></div>
+              </div>
+              <div class="coord-hint" id="originCoordHint"></div>
+            </div>
+            <div class="form-group">
+              <label for="destination">도착지 (이름 또는 주소)</label>
+              <div class="search-wrap">
+                <div class="input-with-btn">
+                  <input type="text" id="destination" value="달서 구청" placeholder="예: 달서구청, 동우씨엠" />
+                  <button type="button" class="btn btn-outline btn-sm" id="btnSearchDest">검색</button>
+                </div>
+                <div class="search-results" id="destResults"></div>
+              </div>
+              <div class="coord-hint" id="destCoordHint"></div>
+            </div>
+
+            <div class="form-group car-only">
+              <label for="distOut">가는 길 거리 (km)</label>
+              <input type="number" id="distOut" step="0.1" min="0" value="2.2" />
+            </div>
+            <div class="form-group transit-only-grid">
+              <label for="transitFare">편도 기본 요금 / 택시비 (원)</label>
+              <input type="number" id="transitFare" step="100" min="0" value="1500" />
+            </div>
+            <div class="form-group">
+              <label for="tripType">운행 구분</label>
+              <select id="tripType">
+                <option value="round">왕복 (가는 길 + 오는 길)</option>
+                <option value="oneway">편도 (가는 길만)</option>
+              </select>
+            </div>
+
+            <div class="form-group car-only" id="distReturnGroup">
+              <label for="distReturn">오는 길 거리 (km)</label>
+              <input type="number" id="distReturn" step="0.1" min="0" value="2.8" />
+            </div>
+            <div class="form-group transit-only-grid">
+              <label for="transitPassengers">탑승 인원 (명)</label>
+              <input type="number" id="transitPassengers" step="1" min="1" value="1" />
+            </div>
+            <div class="form-group">
+              <label for="purpose">업무 내용 / 경유지 (선택)</label>
+              <input type="text" id="purpose" placeholder="예: 행정 서류 제출, 경유지 없음" />
+            </div>
+
+            <div class="form-group car-only">
+              <label for="tollFee">통행료 실비 (원, 선택)</label>
+              <input type="number" id="tollFee" step="100" min="0" value="0" />
+            </div>
+            <div class="form-group car-only">
+              <label for="parkingFee">주차료 실비 (원, 선택)</label>
+              <input type="number" id="parkingFee" step="100" min="0" value="0" />
+            </div>
+            <div class="form-group full transit-only">
+              <label for="transitExtra">추가 실비 (환승 차액 / 왕복 시 별도 택시비 등, 원)</label>
+              <input type="number" id="transitExtra" step="100" min="0" value="0" />
+            </div>
+          </div>
+
+          <div class="muted" style="margin-top:12px;">
+            ※ 경유지가 있을 경우 실운행거리(네이버 지도 실시간 추천)를 직접 입력하세요.
+            <a class="ext-link" href="https://map.naver.com/p/directions/" target="_blank" rel="noopener">네이버 지도 길찾기 열기 ↗</a>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-title">
+              <span>산출 결과</span>
+              <span class="muted" id="activeModeLabel">관리사무소 기준 (100원 단위 절상)</span>
+            </div>
+            <div class="result-box">
+              <div class="result-total-label">최종 지원(지급) 예상 금액</div>
+              <div class="result-total" id="resTotal">₩1,080</div>
+              <div class="result-rows" id="resBreakdown"></div>
+              <div class="compare-box" id="resCompare"></div>
+            </div>
+
+            <div style="margin-top:14px;" class="actions">
+              <button class="btn btn-primary btn-block" id="btnAddHistory">＋ 청구 내역에 추가</button>
+              <button class="btn btn-outline btn-sm" id="btnCopySummary">계산 요약 복사</button>
+            </div>
+          </div>
+
+          <div class="info-box">
+            <strong>기준 파일 검증 메모</strong><br />
+            • 첨부 파일 예시(휘발유, 달서구청 왕복 2.2km + 2.8km): <code>473 + 602 = 1,075원 → 1,100원</code> (10원 단위 절상 적용)<br />
+            • 2026.11 대구 평균 유가 및 무공해차통합누리집 급속(100~200kW 미만) 단가 <code>348.4원/kWh</code> 검증 완료
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 유류비 기준표 -->
+    <section id="panel-rates" class="panel">
+      <div class="notice-box">
+        <strong>기준 파일 오타 안내:</strong> 첨부 엑셀 <code>유류비 기준표</code> B101셀에 “단일지역(경기)”로 기재되어 있으나,
+        실제 적용 설명(B12, B46셀) 및 기준 단가는 모두 <strong>대구지역 평균 단가</strong>입니다. 본 계산기는 <strong>대구지역 기준</strong>으로 정리했습니다.
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>1. 월별 적용 기준 및 단가 입력</span>
+          <div class="actions">
+            <button class="btn btn-outline btn-sm" id="btnResetRates">기본값(26.11 대구) 복원</button>
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-bottom:14px;">
+          <div class="form-group">
+            <label for="cfgPriceBase">유가 기준월 메모</label>
+            <input type="text" id="cfgPriceBase" value="2026.11 대구 평균" />
+          </div>
+          <div class="form-group">
+            <label for="cfgPeriod">지원 적용기간</label>
+            <input type="text" id="cfgPeriod" value="2026.12.01 ~ 12.31" />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="cell-green">구분</th>
+                <th class="num cell-green">기준 단가 (직접 입력)</th>
+                <th class="center cell-green">기준 연비/전비</th>
+                <th class="num cell-green">소모품 유지비<br /><span class="muted">(원/km)</span></th>
+                <th class="num cell-green">km당 지원 단가<br /><span class="muted">(올림, ROUNDUP)</span></th>
+                <th class="num">공무원 여비규정<br /><span class="muted">(비교용 원/km)</span></th>
+              </tr>
+            </thead>
+            <tbody id="ratesTableBody"></tbody>
+          </table>
+        </div>
+        <p class="muted" style="margin-top:10px;">
+          ※ 계산식(관리사무소 기준): <code>ROUNDUP(기준단가 ÷ 연비 + 소모품교환비 ÷ 교환주기, 0)</code><br />
+          • 휘발유/LPG 엔진오일: 60,000원 ÷ 5,000km = 12원/km &nbsp;|&nbsp;
+          경유 엔진오일: 80,000원 ÷ 5,000km = 16원/km &nbsp;|&nbsp;
+          전기차 타이어: 600,000원 ÷ 40,000km = 15원/km
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">2. 기준 단가 확인 경로 (매월 첫 영업일 기준)</div>
+        <div class="form-grid">
+          <div class="info-box" style="margin-bottom:0;">
+            <strong>휘발유 · 경유 · LPG (오피넷)</strong><br />
+            <a class="ext-link" href="https://www.opinet.co.kr" target="_blank" rel="noopener">www.opinet.co.kr ↗</a><br />
+            • 유류: 국내 유가 통계 → 주유소 → 평균 판매 가격 → 지역별 → 월간 → 직전 월 → 대구<br />
+            • LPG: 국내 유가 통계 → 자동차 충전소 → 평균 판매 가격 → 지역별 → 월간 → 직전 월 → 대구
+          </div>
+          <div class="info-box" style="margin-bottom:0;">
+            <strong>전기차 급속충전 (무공해차 통합누리집)</strong><br />
+            <a class="ext-link" href="https://www.ev.or.kr" target="_blank" rel="noopener">www.ev.or.kr ↗</a><br />
+            • 2026년 8월 개편 5단계 요금 중 <strong>100kW 이상 ~ 200kW 미만: 348.4원/kWh</strong><br />
+            • 참고: 완속(30kW 미만) 295.0 / 30~50kW 307.2 / 50~100kW 325.6 / 200kW 이상 393.1원
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 기준 거리표 관리 -->
+    <section id="panel-distances" class="panel">
+      <div class="card">
+        <div class="card-title">
+          <span>1. 등록된 기준 거리표 (현재 단가 기준 예상액)</span>
+          <div class="actions">
+            <button class="btn btn-outline btn-sm" id="btnSortDist">거리순 정렬 (가까운 순)</button>
+            <button class="btn btn-outline btn-sm" id="btnResetDist">기본 구간 복원</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="center cell-blue">No.</th>
+                <th class="cell-blue">출발지</th>
+                <th class="cell-blue">도착지</th>
+                <th class="cell-blue">도착지 주소</th>
+                <th class="num cell-blue">가는 길</th>
+                <th class="num cell-blue">오는 길</th>
+                <th class="num cell-blue">휘발유(왕복)</th>
+                <th class="num cell-blue">경유(왕복)</th>
+                <th class="num cell-blue">LPG(왕복)</th>
+                <th class="num cell-blue">전기(왕복)</th>
+                <th class="center cell-blue">관리</th>
+              </tr>
+            </thead>
+            <tbody id="distTableBody"></tbody>
+          </table>
+        </div>
+        <p class="muted" style="margin-top:8px;">
+          ※ 한양 수자인이 출발지나 도착지에 포함되면 기준 거리표에 등록하여 관리하세요. 표의 금액은 절상 전 합산(구간별 표시) 기준이며, 실제 지원 시 최종 합계에서 10원 단위 절상(100원 단위 표시)합니다.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">2. 새 구간 추가</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="newOrigin">출발지</label>
+            <input type="text" id="newOrigin" value="한양 수자인" />
+          </div>
+          <div class="form-group">
+            <label for="newDest">도착지 (업체명/기관명)</label>
+            <input type="text" id="newDest" placeholder="예: 대구시청, 한국전력공사" />
+          </div>
+          <div class="form-group full">
+            <label for="newAddr">도착지 주소</label>
+            <input type="text" id="newAddr" placeholder="정확한 도로명 주소 입력" />
+          </div>
+          <div class="form-group">
+            <label for="newDistOut">가는 길 거리 (km)</label>
+            <input type="number" id="newDistOut" step="0.1" min="0" placeholder="0.0" />
+          </div>
+          <div class="form-group">
+            <label for="newDistRet">오는 길 거리 (km)</label>
+            <input type="number" id="newDistRet" step="0.1" min="0" placeholder="0.0" />
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <button class="btn btn-primary" id="btnAddDist">＋ 기준 거리표에 등록</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. 청구 내역 / 정산서 -->
+    <section id="panel-history" class="panel">
+      <div class="card">
+        <div class="print-only print-header">
+          <div>
+            <h2>업무용 교통비(유류비) 정산서</h2>
+            <div style="font-size:12px; color:#475569; margin-top:4px;">
+              단지명: 한양수자인 관리사무소 &nbsp;|&nbsp; 조회기간: <span id="printFilterLabel">전체</span> &nbsp;|&nbsp; 유가기준: <span id="printPriceBase"></span>
+            </div>
+          </div>
+          <table class="approval-box">
+            <tr>
+              <th>담당</th>
+              <th>관리소장</th>
+              <th>입대의 회장</th>
+            </tr>
+            <tr>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="card-title no-print">
+          <span>청구 내역 및 월별 정산서</span>
+          <div class="actions">
+            <input type="month" id="filterMonth" style="width:155px;" title="월별 필터" />
+            <button class="btn btn-outline btn-sm" id="btnClearFilter">전체 보기</button>
+            <button class="btn btn-outline btn-sm" id="btnExportCsv">엑셀(CSV) 다운로드</button>
+            <button class="btn btn-primary btn-sm" id="btnPrint">정산서 인쇄</button>
+            <button class="btn btn-danger btn-sm" id="btnClearHistory">전체 비우기</button>
+          </div>
+        </div>
+
+        <div class="summary-strip">
+          <div class="stat">
+            <div class="label">총 건수</div>
+            <div class="value" id="sumCount">0건</div>
+          </div>
+          <div class="stat">
+            <div class="label">총 주행거리</div>
+            <div class="value" id="sumDist">0.0km</div>
+          </div>
+          <div class="stat">
+            <div class="label">유류비 + 부대비</div>
+            <div class="value" id="sumBreakdown">₩0</div>
+          </div>
+          <div class="stat">
+            <div class="label">총 지급(지원)액</div>
+            <div class="value" style="color:var(--primary);" id="sumTotal">₩0</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="center">No.</th>
+                <th>출발일</th>
+                <th>담당자</th>
+                <th>구간 (출발 → 도착)</th>
+                <th class="center">구분/유종</th>
+                <th class="num">거리(km)</th>
+                <th class="num">단가</th>
+                <th class="num">유류비(100원단위)</th>
+                <th class="num">통행/주차</th>
+                <th class="num">합계</th>
+                <th>기준/비고</th>
+                <th class="center no-print">삭제</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="print-only" style="margin-top:14px; font-size:11.5px; color:#334155;">
+          ※ 첨부 증빙: 네이버 지도 실운행거리(경유지 포함 시), 고속도로 하이패스/주차 영수증(해당 시).<br />
+          ※ 위 금액은 관리사무소 업무용 교통비 지원 기준에 따라 10원 단위 절상(100원 단위 표시)하여 산출하였습니다.
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'apt_fuel_calc_v1';
+
+    const DEFAULT_FUEL_CONFIG = {
+      gasoline: {
+        key: 'gasoline', label: '휘발유', unit: '원/L',
+        price: 1826.76, effOffice: 9, oilCost: 60000, oilCycle: 5000,
+        effGov: 11.97
+      },
+      diesel: {
+        key: 'diesel', label: '경유', unit: '원/L',
+        price: 1812.92, effOffice: 9, oilCost: 80000, oilCycle: 5000,
+        effGov: 12.52
+      },
+      lpg: {
+        key: 'lpg', label: 'LPG', unit: '원/L',
+        price: 1198.44, effOffice: 6, oilCost: 60000, oilCycle: 5000,
+        effGov: 8.83
+      },
+      ev: {
+        key: 'ev', label: '전기', unit: '원/kWh',
+        price: 348.4, effOffice: 5.28, oilCost: 600000, oilCycle: 40000,
+        effGov: 5.22
+      },
+      hybrid: {
+        key: 'hybrid', label: '하이브리드', unit: '원/L',
+        price: 1826.76, effOffice: 15.37, oilCost: 60000, oilCycle: 5000,
+        effGov: 15.37, govOnlyNote: true
+      }
+    };
+
+    const DEFAULT_DISTANCES = [
+      {
+        id: 'd1',
+        origin: '한양 수자인',
+        dest: '달서 구청',
+        address: '대구광역시 달서구 학산로 45',
+        distOut: 2.2,
+        distReturn: 2.8
+      },
+      {
+        id: 'd2',
+        origin: '한양 수자인',
+        dest: '동우씨엠',
+        address: '대구 동구 동대구로 489 대구무역회관 16층',
+        distOut: 10.0,
+        distReturn: 9.9
+      }
+    ];
+
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const distances = Array.isArray(parsed.distances) && parsed.distances.length
+            ? parsed.distances.map((d) => ({
+                ...d,
+                origin: d.origin === '동우이앤씨' ? '동우씨엠' : d.origin,
+                dest: d.dest === '동우이앤씨' ? '동우씨엠' : d.dest
+              }))
+            : deepClone(DEFAULT_DISTANCES);
+          return {
+            priceBase: parsed.priceBase || '2026.11 대구 평균',
+            period: parsed.period || '2026.12.01 ~ 12.31',
+            kakaoApiKey: parsed.kakaoApiKey || '',
+            fuels: Object.assign(deepClone(DEFAULT_FUEL_CONFIG), parsed.fuels || {}),
+            distances,
+            history: Array.isArray(parsed.history) ? parsed.history : []
+          };
+        }
+      } catch (e) {}
+      return {
+        priceBase: '2026.11 대구 평균',
+        period: '2026.12.01 ~ 12.31',
+        kakaoApiKey: '',
+        fuels: deepClone(DEFAULT_FUEL_CONFIG),
+        distances: deepClone(DEFAULT_DISTANCES),
+        history: []
+      };
+    }
+
+    const state = loadState();
+    let transportType = 'car'; // 'car' | 'transit'
+    let selectedTransit = 'bus';
+    let selectedFuel = 'gasoline';
+    let calcMode = 'office'; // 'office' | 'gov'
+
+    const TRANSIT_LABELS = {
+      bus: '시내버스',
+      subway: '도시철도',
+      express: '급행·직행버스',
+      token: '1회용 승차권',
+      taxi: '택시·기타 실비'
+    };
+
+    function syncTransportUI() {
+      const grid = document.getElementById('calcGrid');
+      if (grid) grid.classList.toggle('is-transit', transportType === 'transit');
+      document.querySelectorAll('.transport-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.transport === transportType);
+      });
+      syncModeButtons();
+      renderCalcResult();
+    }
+    let originPlace = null; // { name, address, x, y }
+    let destPlace = null;   // { name, address, x, y }
+
+    function setKakaoStatus(msg, type = '') {
+      const el = document.getElementById('kakaoStatus');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = 'kakao-status' + (type ? ' ' + type : '');
+    }
+
+    function updateKakaoKeyUI() {
+      const hasKey = Boolean(state.kakaoApiKey && state.kakaoApiKey.trim());
+      const badge = document.getElementById('kakaoKeyBadge');
+      const input = document.getElementById('kakaoApiKeyInput');
+      if (badge) {
+        badge.textContent = hasKey ? '저장됨' : '미입력';
+        badge.style.color = hasKey ? '#0f766e' : '#b45309';
+      }
+      if (input) input.value = hasKey ? state.kakaoApiKey : '';
+    }
+
+    function updateKakaoMapLink() {
+      const link = document.getElementById('linkKakaoMap');
+      if (!link) return;
+      const originName = (originPlace && originPlace.name) || document.getElementById('origin').value.trim();
+      const destName = (destPlace && destPlace.name) || document.getElementById('destination').value.trim();
+      if (originPlace && destPlace) {
+        link.href = `https://map.kakao.com/link/from/${encodeURIComponent(originName)},${originPlace.y},${originPlace.x}/to/${encodeURIComponent(destName)},${destPlace.y},${destPlace.x}`;
+      } else if (destPlace) {
+        link.href = `https://map.kakao.com/link/to/${encodeURIComponent(destName)},${destPlace.y},${destPlace.x}`;
+      } else if (destName) {
+        link.href = `https://map.kakao.com/link/search/${encodeURIComponent(destName)}`;
+      } else {
+        link.href = 'https://map.kakao.com/';
+      }
+    }
+
+    function renderPlaceHint(target, place) {
+      const hintEl = document.getElementById(target === 'origin' ? 'originCoordHint' : 'destCoordHint');
+      if (!hintEl) return;
+      if (place) {
+        hintEl.textContent = `✓ ${place.address || place.name} (${Number(place.y).toFixed(4)}, ${Number(place.x).toFixed(4)})`;
+      } else {
+        hintEl.textContent = '';
+      }
+      updateKakaoMapLink();
+    }
+
+    async function searchKakaoPlace(query) {
+      const key = (state.kakaoApiKey || '').trim();
+      if (!key) {
+        document.getElementById('kakaoKeyDetails').open = true;
+        throw new Error('카카오 REST API 키를 먼저 입력해주세요.');
+      }
+      const q = String(query || '').trim();
+      if (!q) throw new Error('검색할 주소 또는 장소명을 입력해주세요.');
+
+      const headers = { Authorization: `KakaoAK ${key}` };
+      const [addrRes, kwRes] = await Promise.all([
+        fetch(`https://dapi.kakao.com/v2/local/search/address.json?query=${encodeURIComponent(q)}&size=5`, { headers }),
+        fetch(`https://dapi.kakao.com/v2/local/search/keyword.json?query=${encodeURIComponent(q)}&size=5`, { headers })
+      ]);
+
+      if (addrRes.status === 401 || addrRes.status === 403 || kwRes.status === 401 || kwRes.status === 403) {
+        const errRes = (addrRes.status === 401 || addrRes.status === 403) ? addrRes : kwRes;
+        let detail = '';
+        try {
+          const errBody = await errRes.json();
+          detail = errBody.message || errBody.msg || '';
+        } catch (e) {}
+        throw new Error(`카카오 로컬 API 인증 실패 (HTTP ${errRes.status}${detail ? ': ' + detail : ''}). REST API 키인지 확인하고, [제품 설정 → 카카오맵 → 활성화 설정 ON]을 켜주세요.`);
+      }
+      if (!addrRes.ok && !kwRes.ok) {
+        throw new Error(`카카오 주소 검색 응답 오류 (HTTP ${addrRes.status}/${kwRes.status})`);
+      }
+
+      const addrJson = addrRes.ok ? await addrRes.json() : { documents: [] };
+      const kwJson = kwRes.ok ? await kwRes.json() : { documents: [] };
+
+      const seen = new Set();
+      const results = [];
+      for (const d of (kwJson.documents || [])) {
+        const x = Number(d.x), y = Number(d.y);
+        const keyStr = `${d.place_name}|${x.toFixed(4)}|${y.toFixed(4)}`;
+        if (seen.has(keyStr)) continue;
+        seen.add(keyStr);
+        results.push({
+          name: d.place_name,
+          address: d.road_address_name || d.address_name || '',
+          x,
+          y
+        });
+      }
+      for (const d of (addrJson.documents || [])) {
+        const x = Number(d.x), y = Number(d.y);
+        const name = (d.road_address && d.road_address.building_name) || d.address_name;
+        const addr = (d.road_address && d.road_address.address_name) || d.address_name;
+        const keyStr = `${addr}|${x.toFixed(4)}|${y.toFixed(4)}`;
+        if (seen.has(keyStr)) continue;
+        seen.add(keyStr);
+        results.push({ name, address: addr, x, y });
+      }
+      return results.slice(0, 8);
+    }
+
+    async function fetchKakaoDirection(fromPlace, toPlace) {
+      const key = (state.kakaoApiKey || '').trim();
+      if (!key) throw new Error('카카오 REST API 키를 먼저 입력해주세요.');
+      const url = `https://apis-navi.kakaomobility.com/v1/directions?origin=${fromPlace.x},${fromPlace.y}&destination=${toPlace.x},${toPlace.y}&priority=RECOMMEND`;
+      const res = await fetch(url, {
+        headers: { Authorization: `KakaoAK ${key}` }
+      });
+      if (res.status === 401 || res.status === 403) {
+        let detail = '';
+        try {
+          const errBody = await res.json();
+          detail = errBody.message || errBody.msg || '';
+        } catch (e) {}
+        throw new Error(`길찾기 API 인증 실패 (HTTP ${res.status}${detail ? ': ' + detail : ''}). 카카오 개발자 콘솔에서 카카오모빌리티 길찾기 활성화 여부를 확인하세요.`);
+      }
+      if (!res.ok) {
+        throw new Error(`길찾기 응답 오류 (HTTP ${res.status})`);
+      }
+      const data = await res.json();
+      const route = data.routes && data.routes[0];
+      if (!route || route.result_code !== 0 || !route.summary) {
+        throw new Error((route && route.result_msg) || '경로를 찾을 수 없습니다.');
+      }
+      const summary = route.summary;
+      return {
+        distanceKm: Math.round((summary.distance / 1000) * 10) / 10,
+        durationMin: Math.max(1, Math.round(summary.duration / 60)),
+        tollFee: (summary.fare && summary.fare.toll) ? Number(summary.fare.toll) : 0
+      };
+    }
+
+    function renderSearchDropdown(target, items) {
+      const box = document.getElementById(target === 'origin' ? 'originResults' : 'destResults');
+      if (!items.length) {
+        box.innerHTML = '<div class="search-item"><div class="addr">검색 결과가 없습니다.</div></div>';
+        box.classList.add('open');
+        return;
+      }
+      box.innerHTML = items.map((it, idx) => `
+        <div class="search-item" data-idx="${idx}">
+          <div class="name">${escapeHtml(it.name)}</div>
+          <div class="addr">${escapeHtml(it.address)}</div>
+        </div>
+      `).join('');
+      box.classList.add('open');
+      box.querySelectorAll('.search-item').forEach((el) => {
+        el.addEventListener('click', () => {
+          const picked = items[Number(el.dataset.idx)];
+          if (target === 'origin') {
+            originPlace = picked;
+            document.getElementById('origin').value = picked.name;
+            renderPlaceHint('origin', picked);
+          } else {
+            destPlace = picked;
+            document.getElementById('destination').value = picked.name;
+            renderPlaceHint('dest', picked);
+          }
+          box.classList.remove('open');
+          if (originPlace && destPlace) {
+            setKakaoStatus('출발지·도착지가 모두 선택되어 실제 도로 거리를 자동 계산합니다...', 'ok');
+            handleKakaoRouteCalc();
+          } else {
+            setKakaoStatus(`${target === 'origin' ? '출발지' : '도착지'} 좌표가 선택되었습니다. ${target === 'origin' ? '도착지' : '출발지'}도 검색해 선택하면 자동 계산됩니다.`, 'ok');
+          }
+        });
+      });
+    }
+
+    async function handlePlaceSearch(target) {
+      const query = document.getElementById(target === 'origin' ? 'origin' : 'destination').value.trim();
+      setKakaoStatus('카카오에서 주소/장소를 검색 중입니다...');
+      try {
+        const items = await searchKakaoPlace(query);
+        renderSearchDropdown(target, items);
+        setKakaoStatus(`검색 결과 ${items.length}건을 불러왔습니다. 목록에서 선택하세요.`, 'ok');
+      } catch (err) {
+        setKakaoStatus(err.message || '주소 검색 중 오류가 발생했습니다.', 'err');
+      }
+    }
+
+    async function handleKakaoRouteCalc() {
+      const btn = document.getElementById('btnKakaoRoute');
+      const prevText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '계산 중...';
+      try {
+        if (!originPlace) {
+          const q = document.getElementById('origin').value.trim();
+          const list = await searchKakaoPlace(q);
+          if (!list.length) throw new Error('출발지 주소를 찾지 못했습니다.');
+          originPlace = list[0];
+          document.getElementById('origin').value = originPlace.name;
+          renderPlaceHint('origin', originPlace);
+        }
+        if (!destPlace) {
+          const q = document.getElementById('destination').value.trim();
+          const list = await searchKakaoPlace(q);
+          if (!list.length) throw new Error('도착지 주소를 찾지 못했습니다.');
+          destPlace = list[0];
+          document.getElementById('destination').value = destPlace.name;
+          renderPlaceHint('dest', destPlace);
+        }
+
+        const isRound = document.getElementById('tripType').value === 'round';
+        setKakaoStatus('카카오모빌리티 실제 도로 거리를 조회 중입니다...');
+        const out = await fetchKakaoDirection(originPlace, destPlace);
+        document.getElementById('distOut').value = out.distanceKm;
+
+        let totalToll = out.tollFee;
+        let msg = `가는 길 ${out.distanceKm}km (약 ${out.durationMin}분)`;
+
+        if (isRound) {
+          const ret = await fetchKakaoDirection(destPlace, originPlace);
+          document.getElementById('distReturn').value = ret.distanceKm;
+          totalToll += ret.tollFee;
+          msg += ` / 오는 길 ${ret.distanceKm}km (약 ${ret.durationMin}분)`;
+        }
+        if (totalToll > 0) {
+          document.getElementById('tollFee').value = totalToll;
+          msg += ` · 통행료 ${fmt(totalToll)}원 자동 반영`;
+        }
+        renderCalcResult();
+        updateKakaoMapLink();
+        setKakaoStatus(`✓ 실제 주행거리 반영 완료: ${msg}`, 'ok');
+      } catch (err) {
+        const rawMsg = err && err.message ? err.message : '알 수 없는 오류';
+        const hint = /Failed to fetch|NetworkError/i.test(rawMsg)
+          ? ' (브라우저 CORS 제한일 수 있습니다. 우측 [카카오맵 ↗] 버튼으로 거리를 확인하거나 로컬 서버에서 열어주세요.)'
+          : '';
+        setKakaoStatus(rawMsg + hint, 'err');
+        updateKakaoMapLink();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = prevText;
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    const fmt = (n) => Number(n || 0).toLocaleString('ko-KR');
+    const ceil100 = (n) => Math.ceil((n - 1e-9) / 100) * 100;
+
+    function getOfficeRatePerKm(fuelKey) {
+      const f = state.fuels[fuelKey];
+      const maintPerKm = f.oilCost / f.oilCycle;
+      return Math.ceil(f.price / f.effOffice + maintPerKm - 1e-9);
+    }
+
+    function getGovRatePerKm(fuelKey) {
+      const f = state.fuels[fuelKey];
+      return f.price / f.effGov;
+    }
+
+    function calculateTrip(params) {
+      const { fuelKey, mode, distOut, distReturn, tripType, tollFee, parkingFee } = params;
+      const dOut = Math.max(0, Number(distOut) || 0);
+      const dRet = tripType === 'round' ? Math.max(0, Number(distReturn) || 0) : 0;
+      const totalDist = Math.round((dOut + dRet) * 100) / 100;
+      const extraFee = Math.max(0, Number(tollFee) || 0) + Math.max(0, Number(parkingFee) || 0);
+
+      const officeRate = getOfficeRatePerKm(fuelKey);
+      const officeRawOut = Math.round(officeRate * dOut);
+      const officeRawRet = Math.round(officeRate * dRet);
+      const officeRawSum = officeRawOut + officeRawRet;
+      const officeRounded = ceil100(officeRawSum);
+
+      const govRate = getGovRatePerKm(fuelKey);
+      const govRawSum = Math.round(govRate * totalDist);
+      const govRounded = ceil100(govRawSum);
+
+      if (mode === 'office') {
+        return {
+          mode,
+          rateLabel: `${fmt(officeRate)}원/km`,
+          rateValue: officeRate,
+          rawOut: officeRawOut,
+          rawRet: officeRawRet,
+          rawSum: officeRawSum,
+          fuelFinal: officeRounded,
+          extraFee,
+          total: officeRounded + extraFee,
+          totalDist,
+          otherFuelFinal: govRounded,
+          otherLabel: '공무원 여비규정',
+          otherRateLabel: `${govRate.toFixed(1)}원/km`
+        };
+      }
+
+      return {
+        mode,
+        rateLabel: `${govRate.toFixed(1)}원/km`,
+        rateValue: Math.round(govRate * 10) / 10,
+        rawOut: Math.round(govRate * dOut),
+        rawRet: Math.round(govRate * dRet),
+        rawSum: govRawSum,
+        fuelFinal: govRounded,
+        extraFee,
+        total: govRounded + extraFee,
+        totalDist,
+        otherFuelFinal: officeRounded,
+        otherLabel: '관리사무소 기준',
+        otherRateLabel: `${fmt(officeRate)}원/km`
+      };
+    }
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderMeta() {
+      document.getElementById('metaPeriod').textContent = state.period;
+      document.getElementById('metaPriceBase').textContent = state.priceBase;
+      document.getElementById('printPriceBase').textContent = state.priceBase;
+      document.getElementById('cfgPeriod').value = state.period;
+      document.getElementById('cfgPriceBase').value = state.priceBase;
+    }
+
+    function renderFuelPills() {
+      const container = document.getElementById('fuelPills');
+      container.innerHTML = '';
+      Object.values(state.fuels).forEach((f) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'fuel-pill' + (selectedFuel === f.key ? ' active' : '');
+        const tag = f.govOnlyNote ? ' (참고)' : '';
+        btn.textContent = f.label + tag;
+        btn.addEventListener('click', () => {
+          selectedFuel = f.key;
+          if (f.govOnlyNote && calcMode === 'office') {
+            calcMode = 'gov';
+            syncModeButtons();
+          }
+          renderFuelPills();
+          renderCalcResult();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function syncModeButtons() {
+      document.querySelectorAll('.mode-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.mode === calcMode);
+      });
+      const label = document.getElementById('activeModeLabel');
+      if (transportType === 'transit') {
+        label.textContent = '대중교통 실비 정산 (영수증/카드 내역 기준)';
+      } else {
+        label.textContent = calcMode === 'office'
+          ? '관리사무소 기준 (100원 단위 절상)'
+          : '공무원 여비규정 기준 (소모품비 제외)';
+      }
+    }
+
+    function renderPresetChips() {
+      const wrap = document.getElementById('presetChips');
+      wrap.innerHTML = '';
+      state.distances.forEach((d) => {
+        const sum = Math.round((Number(d.distOut) + Number(d.distReturn)) * 10) / 10;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip-btn';
+        btn.textContent = `${d.dest} 왕복 (${sum}km)`;
+        btn.addEventListener('click', () => {
+          document.getElementById('origin').value = d.origin;
+          document.getElementById('destination').value = d.dest;
+          document.getElementById('distOut').value = d.distOut;
+          document.getElementById('distReturn').value = d.distReturn;
+          document.getElementById('tripType').value = 'round';
+          updateTripTypeVisibility();
+          renderCalcResult();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function updateTripTypeVisibility() {
+      const type = document.getElementById('tripType').value;
+      document.getElementById('distReturnGroup').style.visibility = type === 'round' ? 'visible' : 'hidden';
+    }
+
+    function getCurrentFormValues() {
+      return {
+        date: document.getElementById('tripDate').value,
+        driver: document.getElementById('driverName').value.trim(),
+        fuelKey: selectedFuel,
+        mode: calcMode,
+        origin: document.getElementById('origin').value.trim() || '출발지',
+        dest: document.getElementById('destination').value.trim() || '도착지',
+        distOut: document.getElementById('distOut').value,
+        distReturn: document.getElementById('distReturn').value,
+        tripType: document.getElementById('tripType').value,
+        purpose: document.getElementById('purpose').value.trim(),
+        tollFee: Number(document.getElementById('tollFee').value) || 0,
+        parkingFee: Number(document.getElementById('parkingFee').value) || 0
+      };
+    }
+
+    function renderCalcResult() {
+      const form = getCurrentFormValues();
+      if (transportType === 'transit') {
+        const fare = Math.max(0, Number(document.getElementById('transitFare').value) || 0);
+        const passengers = Math.max(1, Math.round(Number(document.getElementById('transitPassengers').value) || 1));
+        const extra = Math.max(0, Number(document.getElementById('transitExtra').value) || 0);
+        const mult = form.tripType === 'round' ? 2 : 1;
+        const baseSum = fare * mult * passengers;
+        const total = baseSum + extra;
+        const tLabel = TRANSIT_LABELS[selectedTransit] || '대중교통';
+
+        document.getElementById('resTotal').textContent = `₩${fmt(total)}`;
+        const rows = [
+          `<div class="result-row"><span class="k">교통 수단</span><span class="v">${tLabel}</span></div>`,
+          `<div class="result-row"><span class="k">운행 구분 / 인원</span><span class="v">${form.tripType === 'round' ? '왕복 (×2)' : '편도 (×1)'} · ${passengers}명</span></div>`,
+          `<div class="result-row"><span class="k">기본 요금 합계</span><span class="v">₩${fmt(fare)} × ${mult} × ${passengers} = ₩${fmt(baseSum)}</span></div>`
+        ];
+        if (extra > 0) {
+          rows.push(`<div class="result-row"><span class="k">추가 실비</span><span class="v">₩${fmt(extra)}</span></div>`);
+        }
+        document.getElementById('resBreakdown').innerHTML = rows.join('');
+        document.getElementById('resCompare').innerHTML =
+          `<strong>실비 정산 안내:</strong> 대중교통은 교통카드 이용 내역 또는 영수증 실비 그대로 청구하며, 환승 할인 적용 시 실제 결제금액을 입력하세요.`;
+        return;
+      }
+
+      const res = calculateTrip(form);
+      const f = state.fuels[form.fuelKey];
+
+      document.getElementById('resTotal').textContent = `₩${fmt(res.total)}`;
+
+      const rows = [
+        `<div class="result-row"><span class="k">유종 / 적용단가</span><span class="v">${f.label} · ${res.rateLabel}</span></div>`,
+        `<div class="result-row"><span class="k">가는 길 (${form.distOut || 0}km)</span><span class="v">₩${fmt(res.rawOut)}</span></div>`
+      ];
+      if (form.tripType === 'round') {
+        rows.push(`<div class="result-row"><span class="k">오는 길 (${form.distReturn || 0}km)</span><span class="v">₩${fmt(res.rawRet)}</span></div>`);
+      }
+      rows.push(`<div class="result-row"><span class="k">총 거리 / 절상 전 소계</span><span class="v">${res.totalDist}km / ₩${fmt(res.rawSum)}</span></div>`);
+      rows.push(`<div class="result-row"><span class="k">유류비 지원액 (10원 단위 절상)</span><span class="v" style="color:var(--primary);">₩${fmt(res.fuelFinal)}</span></div>`);
+      if (res.extraFee > 0) {
+        rows.push(`<div class="result-row"><span class="k">통행료 + 주차료 실비</span><span class="v">₩${fmt(res.extraFee)}</span></div>`);
+      }
+      document.getElementById('resBreakdown').innerHTML = rows.join('');
+
+      const diff = res.fuelFinal - res.otherFuelFinal;
+      const diffText = diff === 0
+        ? '동일'
+        : diff > 0
+          ? `+₩${fmt(diff)} (현재 기준이 더 높음)`
+          : `-₩${fmt(Math.abs(diff))} (현재 기준이 더 낮음)`;
+      document.getElementById('resCompare').innerHTML =
+        `비교 (${res.otherLabel} · ${res.otherRateLabel}): <strong>₩${fmt(res.otherFuelFinal)}</strong><br />` +
+        `<span class="muted">유류비 차액: ${diffText}</span>`;
+    }
+
+    function renderRatesTable() {
+      const tbody = document.getElementById('ratesTableBody');
+      tbody.innerHTML = '';
+      Object.values(state.fuels).forEach((f) => {
+        const maintPerKm = Math.round((f.oilCost / f.oilCycle) * 10) / 10;
+        const officeRate = getOfficeRatePerKm(f.key);
+        const govRate = getGovRatePerKm(f.key);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="cell-peach"><strong>${f.label}</strong>${f.govOnlyNote ? ' <span class="muted">(참고)</span>' : ''}</td>
+          <td class="num cell-peach">
+            <input type="number" step="0.01" min="0" class="inline-input rate-input" data-key="${f.key}" value="${f.price}" />
+            <span class="muted">${f.unit}</span>
+          </td>
+          <td class="center">${f.effOffice} km${f.key === 'ev' ? '/kWh' : '/L'}</td>
+          <td class="num">${fmt(maintPerKm)}원</td>
+          <td class="num"><strong>₩${fmt(officeRate)}</strong></td>
+          <td class="num muted">${govRate.toFixed(1)}원 <span style="font-size:11px;">(${f.effGov}km)</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll('.rate-input').forEach((inp) => {
+        inp.addEventListener('change', (e) => {
+          const key = e.target.dataset.key;
+          const val = Math.max(0, Number(e.target.value) || 0);
+          state.fuels[key].price = val;
+          saveState();
+          renderRatesTable();
+          renderDistTable();
+          renderCalcResult();
+        });
+      });
+    }
+
+    function renderDistTable() {
+      const tbody = document.getElementById('distTableBody');
+      tbody.innerHTML = '';
+      const rGas = getOfficeRatePerKm('gasoline');
+      const rDie = getOfficeRatePerKm('diesel');
+      const rLpg = getOfficeRatePerKm('lpg');
+      const rEv = getOfficeRatePerKm('ev');
+
+      state.distances.forEach((d, idx) => {
+        const sumDist = Math.round((Number(d.distOut) + Number(d.distReturn)) * 10) / 10;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="center">${idx + 1}</td>
+          <td>${escapeHtml(d.origin)}</td>
+          <td><strong>${escapeHtml(d.dest)}</strong></td>
+          <td class="muted">${escapeHtml(d.address)}</td>
+          <td class="num">${d.distOut} km</td>
+          <td class="num">${d.distReturn} km</td>
+          <td class="num">₩${fmt(Math.round(rGas * sumDist))}</td>
+          <td class="num">₩${fmt(Math.round(rDie * sumDist))}</td>
+          <td class="num">₩${fmt(Math.round(rLpg * sumDist))}</td>
+          <td class="num">₩${fmt(Math.round(rEv * sumDist))}</td>
+          <td class="center">
+            <button class="btn btn-outline btn-sm btn-use-dist" data-id="${d.id}">적용</button>
+            <button class="btn btn-danger btn-sm btn-del-dist" data-id="${d.id}">삭제</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll('.btn-use-dist').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const d = state.distances.find((x) => x.id === btn.dataset.id);
+          if (!d) return;
+          document.getElementById('origin').value = d.origin;
+          document.getElementById('destination').value = d.dest;
+          document.getElementById('distOut').value = d.distOut;
+          document.getElementById('distReturn').value = d.distReturn;
+          document.getElementById('tripType').value = 'round';
+          updateTripTypeVisibility();
+          renderCalcResult();
+          switchTab('calc');
+        });
+      });
+
+      tbody.querySelectorAll('.btn-del-dist').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!confirm('이 기준 거리 구간을 삭제하시겠습니까?')) return;
+          state.distances = state.distances.filter((x) => x.id !== btn.dataset.id);
+          saveState();
+          renderDistTable();
+          renderPresetChips();
+        });
+      });
+    }
+
+    function getFilteredHistory() {
+      const month = document.getElementById('filterMonth').value;
+      if (!month) return state.history;
+      return state.history.filter((item) => (item.date || '').startsWith(month));
+    }
+
+    function renderHistory() {
+      const items = getFilteredHistory();
+      document.getElementById('historyCount').textContent = state.history.length;
+      document.getElementById('printFilterLabel').textContent = document.getElementById('filterMonth').value || '전체';
+
+      let totalDist = 0, totalFuel = 0, totalExtra = 0, totalAll = 0;
+      const tbody = document.getElementById('historyTableBody');
+      tbody.innerHTML = '';
+
+      if (items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="12" class="center muted" style="padding:28px;">등록된 청구 내역이 없습니다. 계산기 탭에서 “청구 내역에 추가” 버튼을 눌러주세요.</td></tr>`;
+      } else {
+        items.forEach((it, idx) => {
+          totalDist += Number(it.totalDist) || 0;
+          totalFuel += Number(it.fuelFinal) || 0;
+          totalExtra += Number(it.extraFee) || 0;
+          totalAll += Number(it.total) || 0;
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td class="center">${idx + 1}</td>
+            <td class="mono">${escapeHtml(it.date)}</td>
+            <td>${escapeHtml(it.driver || '-')}</td>
+            <td>${escapeHtml(it.origin)} → ${escapeHtml(it.dest)}</td>
+            <td class="center">${it.tripType === 'round' ? '왕복' : '편도'} / ${escapeHtml(it.fuelLabel)}</td>
+            <td class="num">${it.mode === 'transit' ? '-' : Number(it.totalDist).toFixed(1)}</td>
+            <td class="num">${escapeHtml(it.rateLabel)}</td>
+            <td class="num">₩${fmt(it.fuelFinal)}</td>
+            <td class="num">₩${fmt(it.extraFee)}</td>
+            <td class="num"><strong>₩${fmt(it.total)}</strong></td>
+            <td class="muted">${it.mode === 'transit' ? '대중교통' : (it.mode === 'office' ? '관리사무소' : '여비규정')}${it.purpose ? ' · ' + escapeHtml(it.purpose) : ''}</td>
+            <td class="center no-print"><button class="btn btn-danger btn-sm btn-del-hist" data-id="${it.id}">삭제</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      document.getElementById('sumCount').textContent = `${items.length}건`;
+      document.getElementById('sumDist').textContent = `${totalDist.toFixed(1)}km`;
+      document.getElementById('sumBreakdown').textContent = `₩${fmt(totalFuel)} + ₩${fmt(totalExtra)}`;
+      document.getElementById('sumTotal').textContent = `₩${fmt(totalAll)}`;
+
+      tbody.querySelectorAll('.btn-del-hist').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.history = state.history.filter((x) => x.id !== btn.dataset.id);
+          saveState();
+          renderHistory();
+        });
+      });
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.panel').forEach((p) => {
+        p.classList.toggle('active', p.id === 'panel-' + tabName);
+      });
+    }
+
+    function exportCsv() {
+      const items = getFilteredHistory();
+      if (items.length === 0) {
+        alert('내보낼 청구 내역이 없습니다.');
+        return;
+      }
+      const headers = ['No', '출발일', '담당자', '출발지', '도착지', '운행구분', '유종', '거리(km)', '적용단가', '유류비(10원절상_100원단위)', '통행주차실비', '총지급액', '적용기준', '업무내용'];
+      const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [headers.map(csvCell).join(',')];
+      items.forEach((it, idx) => {
+        lines.push([
+          idx + 1,
+          it.date,
+          it.driver,
+          it.origin,
+          it.dest,
+          it.tripType === 'round' ? '왕복' : '편도',
+          it.fuelLabel,
+          it.totalDist,
+          it.rateLabel,
+          it.fuelFinal,
+          it.extraFee,
+          it.total,
+          it.mode === 'transit' ? '대중교통 실비' : (it.mode === 'office' ? '관리사무소 기준' : '공무원 여비규정'),
+          it.purpose
+        ].map(csvCell).join(','));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const monthTag = document.getElementById('filterMonth').value || '전체';
+      a.href = url;
+      a.download = `업무용_유류비_청구내역_${monthTag}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // 이벤트 연결
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        calcMode = btn.dataset.mode;
+        if (calcMode === 'office' && state.fuels[selectedFuel].govOnlyNote) {
+          selectedFuel = 'gasoline';
+          renderFuelPills();
+        }
+        syncModeButtons();
+        renderCalcResult();
+      });
+    });
+
+    document.querySelectorAll('.transport-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        transportType = btn.dataset.transport;
+        syncTransportUI();
+      });
+    });
+
+    document.querySelectorAll('#transitPills .fuel-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedTransit = btn.dataset.transit;
+        document.querySelectorAll('#transitPills .fuel-pill').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+        });
+        const presetFare = Number(btn.dataset.fare);
+        document.getElementById('transitFare').value = Number.isFinite(presetFare) ? presetFare : 0;
+        renderCalcResult();
+      });
+    });
+
+    document.getElementById('tripType').addEventListener('change', () => {
+      updateTripTypeVisibility();
+      if (transportType === 'car' && document.getElementById('tripType').value === 'round' && originPlace && destPlace) {
+        handleKakaoRouteCalc();
+      } else {
+        renderCalcResult();
+      }
+    });
+
+    ['tripDate', 'driverName', 'origin', 'destination', 'distOut', 'distReturn', 'tripType', 'purpose', 'tollFee', 'parkingFee', 'transitFare', 'transitPassengers', 'transitExtra']
+      .forEach((id) => {
+        document.getElementById(id).addEventListener('input', () => {
+          updateTripTypeVisibility();
+          renderCalcResult();
+        });
+      });
+
+    document.getElementById('cfgPriceBase').addEventListener('change', (e) => {
+      state.priceBase = e.target.value.trim() || '2026.11 대구 평균';
+      saveState();
+      renderMeta();
+    });
+
+    document.getElementById('cfgPeriod').addEventListener('change', (e) => {
+      state.period = e.target.value.trim() || '2026.12.01 ~ 12.31';
+      saveState();
+      renderMeta();
+    });
+
+    document.getElementById('btnAddHistory').addEventListener('click', () => {
+      const form = getCurrentFormValues();
+      if (transportType === 'transit') {
+        const fare = Math.max(0, Number(document.getElementById('transitFare').value) || 0);
+        const passengers = Math.max(1, Math.round(Number(document.getElementById('transitPassengers').value) || 1));
+        const extra = Math.max(0, Number(document.getElementById('transitExtra').value) || 0);
+        const mult = form.tripType === 'round' ? 2 : 1;
+        const baseSum = fare * mult * passengers;
+        const total = baseSum + extra;
+        if (total <= 0) {
+          alert('요금 또는 실비 금액을 0원보다 크게 입력해주세요.');
+          return;
+        }
+        const tLabel = TRANSIT_LABELS[selectedTransit] || '대중교통';
+        state.history.push({
+          id: 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          date: form.date || new Date().toISOString().slice(0, 10),
+          driver: form.driver,
+          origin: form.origin,
+          dest: form.dest,
+          tripType: form.tripType,
+          fuelKey: 'transit',
+          fuelLabel: tLabel,
+          totalDist: 0,
+          rateLabel: `₩${fmt(fare)}×${passengers}명`,
+          fuelFinal: baseSum,
+          extraFee: extra,
+          total,
+          mode: 'transit',
+          purpose: form.purpose
+        });
+      } else {
+        const res = calculateTrip(form);
+        if (res.totalDist <= 0) {
+          alert('거리를 0보다 크게 입력해주세요.');
+          return;
+        }
+        state.history.push({
+          id: 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          date: form.date || new Date().toISOString().slice(0, 10),
+          driver: form.driver,
+          origin: form.origin,
+          dest: form.dest,
+          tripType: form.tripType,
+          fuelKey: form.fuelKey,
+          fuelLabel: state.fuels[form.fuelKey].label,
+          totalDist: res.totalDist,
+          rateLabel: res.rateLabel,
+          fuelFinal: res.fuelFinal,
+          extraFee: res.extraFee,
+          total: res.total,
+          mode: form.mode,
+          purpose: form.purpose
+        });
+      }
+      saveState();
+      renderHistory();
+      const btn = document.getElementById('btnAddHistory');
+      const prev = btn.textContent;
+      btn.textContent = '✓ 청구 내역에 추가되었습니다';
+      setTimeout(() => { btn.textContent = prev; }, 1200);
+    });
+
+    document.getElementById('btnCopySummary').addEventListener('click', async () => {
+      const form = getCurrentFormValues();
+      let text = '';
+      if (transportType === 'transit') {
+        const fare = Math.max(0, Number(document.getElementById('transitFare').value) || 0);
+        const passengers = Math.max(1, Math.round(Number(document.getElementById('transitPassengers').value) || 1));
+        const extra = Math.max(0, Number(document.getElementById('transitExtra').value) || 0);
+        const mult = form.tripType === 'round' ? 2 : 1;
+        const baseSum = fare * mult * passengers;
+        const total = baseSum + extra;
+        const tLabel = TRANSIT_LABELS[selectedTransit] || '대중교통';
+        text = `[업무용 교통비 산출] ${form.date} | ${form.origin} → ${form.dest} (${form.tripType === 'round' ? '왕복' : '편도'}) | ${tLabel} ${fmt(fare)}원×${mult}×${passengers}명${extra > 0 ? ` + 추가실비 ${fmt(extra)}원` : ''} = 총 ${fmt(total)}원`;
+      } else {
+        const res = calculateTrip(form);
+        const f = state.fuels[form.fuelKey];
+        text = `[업무용 유류비 산출] ${form.date} | ${form.origin} → ${form.dest} (${form.tripType === 'round' ? '왕복' : '편도'} ${res.totalDist}km) | ${f.label} ${res.rateLabel} | 유류비 ${fmt(res.fuelFinal)}원(10원 단위 절상)${res.extraFee > 0 ? ` + 부대비 ${fmt(res.extraFee)}원` : ''} = 총 ${fmt(res.total)}원`;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        alert('산출 요약이 클립보드에 복사되었습니다.');
+      } catch (e) {
+        prompt('아래 내용을 복사하세요:', text);
+      }
+    });
+
+    document.getElementById('btnResetRates').addEventListener('click', () => {
+      if (!confirm('기준 단가를 2026년 11월 대구 평균 기본값으로 복원하시겠습니까?')) return;
+      state.fuels = deepClone(DEFAULT_FUEL_CONFIG);
+      state.priceBase = '2026.11 대구 평균';
+      state.period = '2026.12.01 ~ 12.31';
+      saveState();
+      renderMeta();
+      renderRatesTable();
+      renderDistTable();
+      renderCalcResult();
+    });
+
+    document.getElementById('btnAddDist').addEventListener('click', () => {
+      const origin = document.getElementById('newOrigin').value.trim();
+      const dest = document.getElementById('newDest').value.trim();
+      const address = document.getElementById('newAddr').value.trim();
+      const distOut = Number(document.getElementById('newDistOut').value) || 0;
+      const distReturn = Number(document.getElementById('newDistRet').value) || 0;
+      if (!origin || !dest || distOut <= 0) {
+        alert('출발지, 도착지, 가는 길 거리(0보다 큼)를 입력해주세요.');
+        return;
+      }
+      state.distances.push({
+        id: 'd_' + Date.now(),
+        origin,
+        dest,
+        address,
+        distOut,
+        distReturn: distReturn > 0 ? distReturn : distOut
+      });
+      saveState();
+      renderDistTable();
+      renderPresetChips();
+      document.getElementById('newDest').value = '';
+      document.getElementById('newAddr').value = '';
+      document.getElementById('newDistOut').value = '';
+      document.getElementById('newDistRet').value = '';
+      alert('기준 거리표에 등록되었습니다.');
+    });
+
+    document.getElementById('btnSortDist').addEventListener('click', () => {
+      state.distances.sort((a, b) => {
+        const sumA = (Number(a.distOut) || 0) + (Number(a.distReturn) || 0);
+        const sumB = (Number(b.distOut) || 0) + (Number(b.distReturn) || 0);
+        return sumA - sumB;
+      });
+      saveState();
+      renderDistTable();
+      renderPresetChips();
+    });
+
+    document.getElementById('btnResetDist').addEventListener('click', () => {
+      if (!confirm('기본 기준 거리표(달서구청, 동우씨엠)로 복원하시겠습니까?')) return;
+      state.distances = deepClone(DEFAULT_DISTANCES);
+      saveState();
+      renderDistTable();
+      renderPresetChips();
+    });
+
+    // 카카오 API 이벤트
+    document.getElementById('btnSaveKakaoKey').addEventListener('click', () => {
+      const key = document.getElementById('kakaoApiKeyInput').value.trim();
+      if (!key) {
+        alert('REST API 키를 입력해주세요.');
+        return;
+      }
+      state.kakaoApiKey = key;
+      saveState();
+      updateKakaoKeyUI();
+      setKakaoStatus('API 키가 이 브라우저에 저장되었습니다. 주소 검색과 실제 거리 계산을 바로 사용할 수 있습니다.', 'ok');
+    });
+
+    document.getElementById('btnClearKakaoKey').addEventListener('click', () => {
+      state.kakaoApiKey = '';
+      saveState();
+      updateKakaoKeyUI();
+      setKakaoStatus('저장된 API 키를 삭제했습니다.');
+    });
+
+    document.getElementById('btnSearchOrigin').addEventListener('click', () => handlePlaceSearch('origin'));
+    document.getElementById('btnSearchDest').addEventListener('click', () => handlePlaceSearch('dest'));
+    document.getElementById('btnKakaoRoute').addEventListener('click', handleKakaoRouteCalc);
+
+    document.getElementById('origin').addEventListener('input', () => {
+      originPlace = null;
+      renderPlaceHint('origin', null);
+    });
+    document.getElementById('destination').addEventListener('input', () => {
+      destPlace = null;
+      renderPlaceHint('dest', null);
+    });
+    document.getElementById('origin').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); handlePlaceSearch('origin'); }
+    });
+    document.getElementById('destination').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); handlePlaceSearch('dest'); }
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.search-wrap')) {
+        document.getElementById('originResults').classList.remove('open');
+        document.getElementById('destResults').classList.remove('open');
+      }
+    });
+
+    document.getElementById('filterMonth').addEventListener('change', renderHistory);
+    document.getElementById('btnClearFilter').addEventListener('click', () => {
+      document.getElementById('filterMonth').value = '';
+      renderHistory();
+    });
+    document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+    document.getElementById('btnPrint').addEventListener('click', () => window.print());
+    document.getElementById('btnClearHistory').addEventListener('click', () => {
+      if (state.history.length === 0) return;
+      if (!confirm('모든 청구 내역을 삭제하시겠습니까?')) return;
+      state.history = [];
+      saveState();
+      renderHistory();
+    });
+
+    // 초기화
+    document.getElementById('tripDate').value = new Date().toISOString().slice(0, 10);
+    updateKakaoKeyUI();
+    updateKakaoMapLink();
+    renderMeta();
+    renderFuelPills();
+    syncModeButtons();
+    renderPresetChips();
+    updateTripTypeVisibility();
+    renderCalcResult();
+    renderRatesTable();
+    renderDistTable();
+    renderHistory();
+  </script>
+</body>
+</html>
