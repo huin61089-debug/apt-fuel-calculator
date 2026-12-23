@@ -947,10 +947,12 @@
         <div class="card-title">
           <span>1. 등록된 기준 거리표 (현재 단가 기준 예상액)</span>
           <div class="actions">
+            <button class="btn btn-primary btn-sm" id="btnRecalcAllDist">카카오 기준 전체 재계산</button>
             <button class="btn btn-outline btn-sm" id="btnSortDist">거리순 정렬 (가까운 순)</button>
             <button class="btn btn-outline btn-sm" id="btnResetDist">기본 구간 복원</button>
           </div>
         </div>
+        <div class="kakao-status" id="distRecalcStatus" style="margin:0 0 10px;"></div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -1137,7 +1139,8 @@
         dest: '달서 구청',
         address: '대구광역시 달서구 학산로 45',
         distOut: 2.2,
-        distReturn: 2.8
+        distReturn: 2.8,
+        originCoord: { name: '한양수자인더팰리시티', address: '대구 달서구 구마로 230', y: 35.8356, x: 128.5523 }
       },
       {
         id: 'd2',
@@ -1145,7 +1148,8 @@
         dest: '동우씨엠',
         address: '대구 동구 동대구로 489 대구무역회관 16층',
         distOut: 10.0,
-        distReturn: 9.9
+        distReturn: 9.9,
+        originCoord: { name: '한양수자인더팰리시티', address: '대구 달서구 구마로 230', y: 35.8356, x: 128.5523 }
       }
     ];
 
@@ -2146,6 +2150,55 @@
       document.getElementById('newDistRet').value = '';
       alert('기준 거리표에 등록되었습니다.');
     });
+
+    async function recalcAllDistancesWithKakao() {
+      const statusEl = document.getElementById('distRecalcStatus');
+      const setStatus = (msg, type = '') => {
+        if (!statusEl) return;
+        statusEl.textContent = msg;
+        statusEl.className = 'kakao-status' + (type ? ' ' + type : '');
+      };
+      const key = (state.kakaoApiKey || '').trim();
+      if (!key) {
+        setStatus('먼저 [유류비 계산기] 탭의 카카오 REST API 키 설정에서 키를 저장해주세요.', 'err');
+        return;
+      }
+      const btn = document.getElementById('btnRecalcAllDist');
+      const prev = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '재계산 중...';
+      try {
+        const updatedList = [];
+        for (const d of state.distances) {
+          setStatus(`카카오 지도 기준 계산 중: ${d.origin} ↔ ${d.dest} ...`);
+          const fromList = await searchKakaoPlace(d.origin === '한양수자인더팰리시티' ? '대구 달서구 구마로 230' : d.origin);
+          const toList = await searchKakaoPlace(d.address || d.dest);
+          if (!fromList.length || !toList.length) {
+            throw new Error(`좌표를 찾지 못했습니다: ${d.origin} / ${d.dest}`);
+          }
+          const from = fromList[0];
+          const to = toList[0];
+          const out = await fetchKakaoDirection(from, to);
+          const ret = await fetchKakaoDirection(to, from);
+          d.distOut = out.distanceKm;
+          d.distReturn = ret.distanceKm;
+          d.originCoord = from;
+          d.destCoord = to;
+          updatedList.push(`${d.dest}: 가는길 ${out.distanceKm}km / 오는길 ${ret.distanceKm}km`);
+        }
+        saveState();
+        renderDistTable();
+        renderPresetChips();
+        setStatus(`✓ 카카오 지도 기준 재계산 완료 (${updatedList.join(' | ')})`, 'ok');
+      } catch (err) {
+        setStatus((err && err.message) || '기준 거리표 재계산 중 오류가 발생했습니다.', 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = prev;
+      }
+    }
+
+    document.getElementById('btnRecalcAllDist').addEventListener('click', recalcAllDistancesWithKakao);
 
     document.getElementById('btnSortDist').addEventListener('click', () => {
       state.distances.sort((a, b) => {
