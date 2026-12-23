@@ -743,7 +743,7 @@
               <label for="origin">출발지 (이름 또는 주소)</label>
               <div class="search-wrap">
                 <div class="input-with-btn">
-                  <input type="text" id="origin" value="한양 수자인" placeholder="예: 한양수자인, 대구 달서구 구마로 230" />
+                  <input type="text" id="origin" value="한양수자인더팰리시티" placeholder="예: 한양수자인더팰리시티, 대구 달서구 구마로 230" />
                   <button type="button" class="btn btn-outline btn-sm" id="btnSearchOrigin">검색</button>
                 </div>
                 <div class="search-results" id="originResults"></div>
@@ -754,7 +754,7 @@
               <label for="destination">도착지 (이름 또는 주소)</label>
               <div class="search-wrap">
                 <div class="input-with-btn">
-                  <input type="text" id="destination" value="달서 구청" placeholder="예: 달서구청, 동우씨엠" />
+                  <input type="text" id="destination" value="" placeholder="도착지 이름 또는 주소를 입력하세요" />
                   <button type="button" class="btn btn-outline btn-sm" id="btnSearchDest">검색</button>
                 </div>
                 <div class="search-results" id="destResults"></div>
@@ -764,7 +764,7 @@
 
             <div class="form-group car-only">
               <label for="distOut">가는 길 거리 (km)</label>
-              <input type="number" id="distOut" step="0.1" min="0" value="2.2" />
+              <input type="number" id="distOut" step="0.1" min="0" value="0" />
             </div>
             <div class="form-group transit-only-grid">
               <label for="transitFare">편도 기본 요금 / 택시비 (원)</label>
@@ -780,7 +780,7 @@
 
             <div class="form-group car-only" id="distReturnGroup">
               <label for="distReturn">오는 길 거리 (km)</label>
-              <input type="number" id="distReturn" step="0.1" min="0" value="2.8" />
+              <input type="number" id="distReturn" step="0.1" min="0" value="0" />
             </div>
             <div class="form-group transit-only-grid">
               <label for="transitPassengers">탑승 인원 (명)</label>
@@ -938,7 +938,7 @@
           </table>
         </div>
         <p class="muted" style="margin-top:8px;">
-          ※ 한양 수자인이 출발지나 도착지에 포함되면 기준 거리표에 등록하여 관리하세요. 표의 금액은 절상 전 합산(구간별 표시) 기준이며, 실제 지원 시 최종 합계에서 10원 단위 절상(100원 단위 표시)합니다.
+          ※ 한양수자인더팰리시티가 출발지나 도착지에 포함되면 기준 거리표에 등록하여 관리하세요. 표의 금액은 절상 전 합산(구간별 표시) 기준이며, 실제 지원 시 최종 합계에서 10원 단위 절상(100원 단위 표시)합니다.
         </p>
       </div>
 
@@ -947,7 +947,7 @@
         <div class="form-grid">
           <div class="form-group">
             <label for="newOrigin">출발지</label>
-            <input type="text" id="newOrigin" value="한양 수자인" />
+            <input type="text" id="newOrigin" value="한양수자인더팰리시티" />
           </div>
           <div class="form-group">
             <label for="newDest">도착지 (업체명/기관명)</label>
@@ -1090,7 +1090,7 @@
     const DEFAULT_DISTANCES = [
       {
         id: 'd1',
-        origin: '한양 수자인',
+        origin: '한양수자인더팰리시티',
         dest: '달서 구청',
         address: '대구광역시 달서구 학산로 45',
         distOut: 2.2,
@@ -1098,7 +1098,7 @@
       },
       {
         id: 'd2',
-        origin: '한양 수자인',
+        origin: '한양수자인더팰리시티',
         dest: '동우씨엠',
         address: '대구 동구 동대구로 489 대구무역회관 16층',
         distOut: 10.0,
@@ -1165,7 +1165,13 @@
       syncModeButtons();
       renderCalcResult();
     }
-    let originPlace = null; // { name, address, x, y }
+    const DEFAULT_ORIGIN_PLACE = {
+      name: '한양수자인더팰리시티',
+      address: '대구 달서구 구마로 230',
+      y: 35.8356,
+      x: 128.5523
+    };
+    let originPlace = { ...DEFAULT_ORIGIN_PLACE }; // { name, address, x, y }
     let destPlace = null;   // { name, address, x, y }
 
     function setKakaoStatus(msg, type = '') {
@@ -2101,6 +2107,7 @@
 
     // 초기화
     document.getElementById('tripDate').value = new Date().toISOString().slice(0, 10);
+    renderPlaceHint('origin', originPlace);
     updateKakaoKeyUI();
     updateKakaoMapLink();
     renderMeta();
