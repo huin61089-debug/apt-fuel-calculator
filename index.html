@@ -671,19 +671,18 @@
               <label for="tripDate">출발일 (출장일자)</label>
               <input type="date" id="tripDate" />
             </div>
-            <div class="form-group">
-              <label for="driverRole">담당자 / 직책</label>
-              <select id="driverRole">
-                <option value="">선택 안 함</option>
-                <option value="관리소장">관리소장</option>
-                <option value="전기과장">전기과장</option>
-                <option value="전기대리">전기대리</option>
-                <option value="기전주임">기전주임</option>
-                <option value="경리주임">경리주임</option>
-                <option value="경리서무">경리서무</option>
-                <option value="__custom__">직접 입력</option>
-              </select>
-              <input type="text" id="driverName" placeholder="이름 또는 직책 직접 입력" style="display:none; margin-top:4px;" />
+            <div class="form-group full">
+              <label>담당자 / 직책 선택</label>
+              <div class="fuel-pills" id="driverRolePills">
+                <button type="button" class="fuel-pill" data-role="관리소장">관리소장</button>
+                <button type="button" class="fuel-pill" data-role="전기과장">전기과장</button>
+                <button type="button" class="fuel-pill" data-role="전기대리">전기대리</button>
+                <button type="button" class="fuel-pill" data-role="시설주임">시설주임</button>
+                <button type="button" class="fuel-pill" data-role="경리주임">경리주임</button>
+                <button type="button" class="fuel-pill" data-role="경리서무">경리서무</button>
+                <button type="button" class="fuel-pill" data-role="__custom__">직접 입력</button>
+              </div>
+              <input type="text" id="driverName" placeholder="이름 또는 직책 직접 입력" style="display:none; margin-top:6px;" />
             </div>
 
             <div class="form-group full car-only">
@@ -1034,21 +1033,22 @@
         <div class="card-title no-print">
           <span>청구 내역 및 월별 정산서</span>
           <div class="actions">
-            <select id="filterDriver" style="width:125px;" title="직책별 필터">
-              <option value="">전체 직책</option>
-              <option value="관리소장">관리소장</option>
-              <option value="전기과장">전기과장</option>
-              <option value="전기대리">전기대리</option>
-              <option value="기전주임">기전주임</option>
-              <option value="경리주임">경리주임</option>
-              <option value="경리서무">경리서무</option>
-            </select>
             <input type="month" id="filterMonth" style="width:155px;" title="월별 필터" />
             <button class="btn btn-outline btn-sm" id="btnClearFilter">전체 보기</button>
             <button class="btn btn-outline btn-sm" id="btnExportCsv">엑셀(CSV) 다운로드</button>
             <button class="btn btn-primary btn-sm" id="btnPrint">정산서 인쇄</button>
             <button class="btn btn-danger btn-sm" id="btnClearHistory">전체 비우기</button>
           </div>
+        </div>
+
+        <div class="fuel-pills no-print" id="historyRoleTabs" style="margin-bottom:12px;">
+          <button type="button" class="fuel-pill active" data-filter-driver="">전체</button>
+          <button type="button" class="fuel-pill" data-filter-driver="관리소장">관리소장</button>
+          <button type="button" class="fuel-pill" data-filter-driver="전기과장">전기과장</button>
+          <button type="button" class="fuel-pill" data-filter-driver="전기대리">전기대리</button>
+          <button type="button" class="fuel-pill" data-filter-driver="시설주임">시설주임</button>
+          <button type="button" class="fuel-pill" data-filter-driver="경리주임">경리주임</button>
+          <button type="button" class="fuel-pill" data-filter-driver="경리서무">경리서무</button>
         </div>
 
         <div class="summary-strip">
@@ -1192,6 +1192,8 @@
     let transportType = 'car'; // 'car' | 'transit'
     let selectedTransit = 'bus';
     let selectedFuel = 'gasoline';
+    let selectedDriverRole = '';
+    let selectedHistoryDriverFilter = '';
     let calcMode = 'office'; // 'office' | 'gov'
 
     const TRANSIT_LABELS = {
@@ -1698,11 +1700,9 @@
     function getCurrentFormValues() {
       return {
         date: document.getElementById('tripDate').value,
-        driver: (() => {
-          const role = document.getElementById('driverRole').value;
-          if (role === '__custom__') return document.getElementById('driverName').value.trim();
-          return role;
-        })(),
+        driver: selectedDriverRole === '__custom__'
+          ? document.getElementById('driverName').value.trim()
+          : selectedDriverRole,
         fuelKey: selectedFuel,
         mode: calcMode,
         origin: document.getElementById('origin').value.trim() || '출발지',
@@ -1856,7 +1856,7 @@
 
     function getFilteredHistory() {
       const month = document.getElementById('filterMonth').value;
-      const driver = document.getElementById('filterDriver').value;
+      const driver = selectedHistoryDriverFilter;
       return state.history.filter((item) => {
         if (month && !(item.date || '').startsWith(month)) return false;
         if (driver && (item.driver || '') !== driver) return false;
@@ -1868,7 +1868,7 @@
       const items = getFilteredHistory();
       document.getElementById('historyCount').textContent = state.history.length;
       const monthLabel = document.getElementById('filterMonth').value || '전체 기간';
-      const driverLabel = document.getElementById('filterDriver').value || '전체 직책';
+      const driverLabel = selectedHistoryDriverFilter || '전체 직책';
       document.getElementById('printFilterLabel').textContent = `${monthLabel} · ${driverLabel}`;
 
       let totalDist = 0, totalFuel = 0, totalExtra = 0, totalAll = 0;
@@ -1957,7 +1957,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       const monthTag = document.getElementById('filterMonth').value || '전체';
-      const driverTag = document.getElementById('filterDriver').value || '전체직책';
+      const driverTag = selectedHistoryDriverFilter || '전체직책';
       a.href = url;
       a.download = `업무용_교통비_청구내역_${monthTag}_${driverTag}.csv`;
       document.body.appendChild(a);
@@ -2233,17 +2233,36 @@
       }
     });
 
-    document.getElementById('driverRole').addEventListener('change', (e) => {
-      const customInput = document.getElementById('driverName');
-      customInput.style.display = e.target.value === '__custom__' ? 'block' : 'none';
-      if (e.target.value !== '__custom__') customInput.value = '';
+    document.querySelectorAll('#driverRolePills .fuel-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const role = btn.dataset.role;
+        selectedDriverRole = selectedDriverRole === role && role !== '__custom__' ? '' : role;
+        document.querySelectorAll('#driverRolePills .fuel-pill').forEach((b) => {
+          b.classList.toggle('active', b.dataset.role === selectedDriverRole);
+        });
+        const customInput = document.getElementById('driverName');
+        customInput.style.display = selectedDriverRole === '__custom__' ? 'block' : 'none';
+        if (selectedDriverRole !== '__custom__') customInput.value = '';
+      });
     });
 
-    document.getElementById('filterDriver').addEventListener('change', renderHistory);
+    document.querySelectorAll('#historyRoleTabs .fuel-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedHistoryDriverFilter = btn.dataset.filterDriver || '';
+        document.querySelectorAll('#historyRoleTabs .fuel-pill').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+        });
+        renderHistory();
+      });
+    });
+
     document.getElementById('filterMonth').addEventListener('change', renderHistory);
     document.getElementById('btnClearFilter').addEventListener('click', () => {
       document.getElementById('filterMonth').value = '';
-      document.getElementById('filterDriver').value = '';
+      selectedHistoryDriverFilter = '';
+      document.querySelectorAll('#historyRoleTabs .fuel-pill').forEach((b) => {
+        b.classList.toggle('active', (b.dataset.filterDriver || '') === '');
+      });
       renderHistory();
     });
     document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
