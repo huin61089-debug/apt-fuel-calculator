@@ -1,0 +1,67 @@
+name: Update Daegu Fuel Prices (Opinet)
+
+on:
+  schedule:
+    # 매일 한국시간 오전 09:05 (UTC 00:05) 자동 실행
+    - cron: '5 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-prices:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch Daegu average fuel prices from Opinet
+        env:
+          OPINET_API_KEY: ${{ secrets.OPINET_API_KEY }}
+        run: |
+          if [ -z "$OPINET_API_KEY" ]; then
+            echo "OPINET_API_KEY secret is not set."
+            exit 1
+          fi
+          curl -fsSL "https://www.opinet.co.kr/api/avgSidoPrice.do?code=${OPINET_API_KEY}&sido=03&out=json" -o /tmp/opinet.json
+          node -e '
+            const fs = require("fs");
+            const data = JSON.parse(fs.readFileSync("/tmp/opinet.json", "utf8"));
+            const list = (data && data.RESULT && Array.isArray(data.RESULT.OIL)) ? data.RESULT.OIL : [];
+            if (!list.length) {
+              console.error("Empty Opinet response");
+              process.exit(1);
+            }
+            const out = {
+              source: "opinet-github-actions",
+              region: "대구",
+              updatedAt: new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 16).replace("T", " ") + " KST",
+              dateLabel: new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10).replace(/-/g, "."),
+              prices: {}
+            };
+            for (const item of list) {
+              const p = Number(item.PRICE);
+              if (!Number.isFinite(p) || p <= 0) continue;
+              if (item.PRODCD === "B027") out.prices.gasoline = p;
+              if (item.PRODCD === "D047") out.prices.diesel = p;
+              if (item.PRODCD === "K015") out.prices.lpg = p;
+            }
+            if (!out.prices.gasoline || !out.prices.diesel) {
+              console.error("Missing required fuel prices:", out.prices);
+              process.exit(1);
+            }
+            fs.writeFileSync("prices.json", JSON.stringify(out, null, 2) + "\n");
+            console.log("Updated prices.json:", out);
+          '
+
+      - name: Commit and push updated prices.json
+        run: |
+          if git diff --quiet prices.json; then
+            echo "No price changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add prices.json
+          git commit -m "chore: 오피넷 대구 평균유가 자동 갱신"
+          git push
