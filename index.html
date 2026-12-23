@@ -1148,8 +1148,8 @@
         origin: '한양수자인더팰리시티',
         dest: '동우씨엠',
         address: '대구 동구 동대구로 489 대구무역회관 16층',
-        distOut: 9.7,
-        distReturn: 11.6,
+        distOut: 11.5,
+        distReturn: 12.3,
         originCoord: { name: '한양수자인더팰리시티', address: '대구 달서구 구마로 230', y: 35.8356, x: 128.5523 },
         destCoord: { name: '동우씨엠(대구무역회관)', address: '대구 동구 동대구로 489', y: 35.8742, x: 128.6249 }
       }
@@ -1171,8 +1171,8 @@
                 if (d.id === 'd1' && Number(d.distOut) === 2.2 && Number(d.distReturn) === 2.8) {
                   return { ...d, origin, dest, distOut: 2.2, distReturn: 2.2 };
                 }
-                if (d.id === 'd2' && Number(d.distOut) === 10 && Number(d.distReturn) === 9.9) {
-                  return { ...d, origin, dest, distOut: 9.7, distReturn: 11.6 };
+                if (d.id === 'd2' && ((Number(d.distOut) === 10 && Number(d.distReturn) === 9.9) || (Number(d.distOut) === 9.7 && Number(d.distReturn) === 11.6))) {
+                  return { ...d, origin, dest, distOut: 11.5, distReturn: 12.3 };
                 }
                 return { ...d, origin, dest };
               })
