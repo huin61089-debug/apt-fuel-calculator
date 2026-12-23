@@ -1138,8 +1138,8 @@
         origin: '한양수자인더팰리시티',
         dest: '달서 구청',
         address: '대구광역시 달서구 학산로 45',
-        distOut: 2.2,
-        distReturn: 2.2,
+        distOut: 2.5,
+        distReturn: 2.5,
         originCoord: { name: '한양수자인더팰리시티', address: '대구 달서구 구마로 230', y: 35.8356, x: 128.5523 },
         destCoord: { name: '달서구청', address: '대구광역시 달서구 학산로 45', y: 35.8299, x: 128.5327 }
       },
@@ -1168,8 +1168,8 @@
             ? parsed.distances.map((d) => {
                 const origin = (d.origin === '동우이앤씨' ? '동우씨엠' : (d.origin === '한양 수자인' ? '한양수자인더팰리시티' : d.origin));
                 const dest = d.dest === '동우이앤씨' ? '동우씨엠' : d.dest;
-                if (d.id === 'd1' && Number(d.distOut) === 2.2 && Number(d.distReturn) === 2.8) {
-                  return { ...d, origin, dest, distOut: 2.2, distReturn: 2.2 };
+                if (d.id === 'd1' && ((Number(d.distOut) === 2.2 && Number(d.distReturn) === 2.8) || (Number(d.distOut) === 2.2 && Number(d.distReturn) === 2.2))) {
+                  return { ...d, origin, dest, distOut: 2.5, distReturn: 2.5 };
                 }
                 if (d.id === 'd2' && ((Number(d.distOut) === 10 && Number(d.distReturn) === 9.9) || (Number(d.distOut) === 9.7 && Number(d.distReturn) === 11.6))) {
                   return { ...d, origin, dest, distOut: 11.5, distReturn: 12.3 };
