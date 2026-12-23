@@ -1139,17 +1139,19 @@
         dest: '달서 구청',
         address: '대구광역시 달서구 학산로 45',
         distOut: 2.2,
-        distReturn: 2.8,
-        originCoord: { name: '한양수자인더팰리시티', address: '대구 달서구 구마로 230', y: 35.8356, x: 128.5523 }
+        distReturn: 2.2,
+        originCoord: { name: '한양수자인더팰리시티', address: '대구 달서구 구마로 230', y: 35.8356, x: 128.5523 },
+        destCoord: { name: '달서구청', address: '대구광역시 달서구 학산로 45', y: 35.8299, x: 128.5327 }
       },
       {
         id: 'd2',
         origin: '한양수자인더팰리시티',
         dest: '동우씨엠',
         address: '대구 동구 동대구로 489 대구무역회관 16층',
-        distOut: 10.0,
-        distReturn: 9.9,
-        originCoord: { name: '한양수자인더팰리시티', address: '대구 달서구 구마로 230', y: 35.8356, x: 128.5523 }
+        distOut: 9.7,
+        distReturn: 11.6,
+        originCoord: { name: '한양수자인더팰리시티', address: '대구 달서구 구마로 230', y: 35.8356, x: 128.5523 },
+        destCoord: { name: '동우씨엠(대구무역회관)', address: '대구 동구 동대구로 489', y: 35.8742, x: 128.6249 }
       }
     ];
 
@@ -1163,11 +1165,17 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           const distances = Array.isArray(parsed.distances) && parsed.distances.length
-            ? parsed.distances.map((d) => ({
-                ...d,
-                origin: d.origin === '동우이앤씨' ? '동우씨엠' : d.origin,
-                dest: d.dest === '동우이앤씨' ? '동우씨엠' : d.dest
-              }))
+            ? parsed.distances.map((d) => {
+                const origin = (d.origin === '동우이앤씨' ? '동우씨엠' : (d.origin === '한양 수자인' ? '한양수자인더팰리시티' : d.origin));
+                const dest = d.dest === '동우이앤씨' ? '동우씨엠' : d.dest;
+                if (d.id === 'd1' && Number(d.distOut) === 2.2 && Number(d.distReturn) === 2.8) {
+                  return { ...d, origin, dest, distOut: 2.2, distReturn: 2.2 };
+                }
+                if (d.id === 'd2' && Number(d.distOut) === 10 && Number(d.distReturn) === 9.9) {
+                  return { ...d, origin, dest, distOut: 9.7, distReturn: 11.6 };
+                }
+                return { ...d, origin, dest };
+              })
             : deepClone(DEFAULT_DISTANCES);
           const isOldBase = !parsed.priceBase || parsed.priceBase === '2026.11 대구 평균';
           return {
