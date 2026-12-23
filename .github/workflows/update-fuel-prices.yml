@@ -19,11 +19,12 @@ jobs:
         env:
           OPINET_API_KEY: ${{ secrets.OPINET_API_KEY }}
         run: |
-          if [ -z "$OPINET_API_KEY" ]; then
+          CLEAN_KEY="$(printf '%s' "$OPINET_API_KEY" | tr -d '[:space:]')"
+          if [ -z "$CLEAN_KEY" ]; then
             echo "OPINET_API_KEY secret is not set."
             exit 1
           fi
-          curl -fsSL "https://www.opinet.co.kr/api/avgSidoPrice.do?code=${OPINET_API_KEY}&sido=03&out=json" -o /tmp/opinet.json
+          curl -fsSL "https://www.opinet.co.kr/api/avgSidoPrice.do?code=${CLEAN_KEY}&sido=03&out=json" -o /tmp/opinet.json
           node -e '
             const fs = require("fs");
             const data = JSON.parse(fs.readFileSync("/tmp/opinet.json", "utf8"));
