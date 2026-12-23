@@ -850,8 +850,39 @@
         <div class="card-title">
           <span>1. 월별 적용 기준 및 단가 입력</span>
           <div class="actions">
+            <button class="btn btn-primary btn-sm" id="btnFetchOpinet">실시간 대구 유가 불러오기</button>
             <button class="btn btn-outline btn-sm" id="btnResetRates">기본값(26.11 대구) 복원</button>
           </div>
+        </div>
+
+        <div class="kakao-box" style="background:#f0fdfa; border-color:#99f6e4; margin-bottom:14px;">
+          <div class="kakao-header">
+            <div>
+              <span class="kakao-badge" style="background:#0f766e; color:#fff;">OPINET</span>
+              <strong style="font-size:13px; margin-left:4px;">오피넷 실시간 대구 평균유가 API 연동</strong>
+            </div>
+            <a class="btn btn-outline btn-sm" href="https://www.opinet.co.kr/user/opinet/opinetList.do" target="_blank" rel="noopener">API 키 발급 ↗</a>
+          </div>
+          <div class="muted" style="line-height:1.45;">
+            오피넷 무료 API 키를 저장하면 <strong>보통휘발유·경유·LPG(자동차용 부탄)</strong> 대구 평균가를 실시간으로 불러옵니다.
+            (전기차 급속충전 단가는 2026.08 개편 고시 <code>348.4원/kWh</code> 유지)
+          </div>
+          <div class="kakao-status" id="opinetStatus"></div>
+          <details class="api-settings" id="opinetKeyDetails">
+            <summary>오피넷 Open API 키 설정 (<span id="opinetKeyBadge">미입력</span>)</summary>
+            <div style="margin-top:8px;">
+              <div class="input-with-btn">
+                <input type="password" id="opinetApiKeyInput" placeholder="오피넷 API 키 입력 (이 브라우저에만 저장)" autocomplete="off" />
+                <button type="button" class="btn btn-primary btn-sm" id="btnSaveOpinetKey">저장</button>
+                <button type="button" class="btn btn-danger btn-sm" id="btnClearOpinetKey">삭제</button>
+              </div>
+              <div class="muted" style="margin-top:6px; line-height:1.45;">
+                • 발급: <a class="ext-link" href="https://www.opinet.co.kr/user/opinet/opinetList.do" target="_blank" rel="noopener">opinet.co.kr ↗</a> → 무료 회원가입 후 Open API 인증키 신청<br />
+                • 참고: 첨부 엑셀은 <strong>직전 월 평균(26.11)</strong>으로 12월 유류비를 산출하는 규칙이며, 위 버튼으로 <strong>현재(12월) 실시간 단가</strong>로 즉시 갱신할 수 있습니다.<br />
+                • 2026.12 중순 대구 참고 시세: 보통휘발유 ~1,785원 / 경유 ~1,775원 (정확한 값은 실시간 API 또는 오피넷 확인)
+              </div>
+            </div>
+          </details>
         </div>
 
         <div class="form-grid" style="margin-bottom:14px;">
@@ -1126,6 +1157,7 @@
             priceBase: parsed.priceBase || '2026.11 대구 평균',
             period: parsed.period || '2026.12.01 ~ 12.31',
             kakaoApiKey: parsed.kakaoApiKey || '',
+            opinetApiKey: parsed.opinetApiKey || '',
             fuels: Object.assign(deepClone(DEFAULT_FUEL_CONFIG), parsed.fuels || {}),
             distances,
             history: Array.isArray(parsed.history) ? parsed.history : []
@@ -1136,6 +1168,7 @@
         priceBase: '2026.11 대구 평균',
         period: '2026.12.01 ~ 12.31',
         kakaoApiKey: '',
+        opinetApiKey: '',
         fuels: deepClone(DEFAULT_FUEL_CONFIG),
         distances: deepClone(DEFAULT_DISTANCES),
         history: []
@@ -1179,6 +1212,87 @@
       if (!el) return;
       el.textContent = msg;
       el.className = 'kakao-status' + (type ? ' ' + type : '');
+    }
+
+    function setOpinetStatus(msg, type = '') {
+      const el = document.getElementById('opinetStatus');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = 'kakao-status' + (type ? ' ' + type : '');
+    }
+
+    function updateOpinetKeyUI() {
+      const hasKey = Boolean(state.opinetApiKey && state.opinetApiKey.trim());
+      const badge = document.getElementById('opinetKeyBadge');
+      const input = document.getElementById('opinetApiKeyInput');
+      if (badge) {
+        badge.textContent = hasKey ? '저장됨' : '미입력';
+        badge.style.color = hasKey ? '#0f766e' : '#b45309';
+      }
+      if (input) input.value = hasKey ? state.opinetApiKey : '';
+    }
+
+    async function fetchOpinetDaeguPrices(silent = false) {
+      const key = (state.opinetApiKey || '').trim();
+      if (!key) {
+        if (!silent) {
+          document.getElementById('opinetKeyDetails').open = true;
+          setOpinetStatus('오피넷 API 키를 먼저 입력하고 저장해주세요.', 'err');
+        }
+        return;
+      }
+      const btn = document.getElementById('btnFetchOpinet');
+      const prev = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = '조회 중...'; }
+      setOpinetStatus('오피넷에서 대구 평균 유가를 불러오는 중입니다...');
+
+      try {
+        // 시도 코드 03 = 대구광역시
+        const url = `https://www.opinet.co.kr/api/avgSidoPrice.do?code=${encodeURIComponent(key)}&sido=03&out=json`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`오피넷 응답 오류 (HTTP ${res.status})`);
+        const data = await res.json();
+        const list = (data && data.RESULT && Array.isArray(data.RESULT.OIL)) ? data.RESULT.OIL : [];
+        if (!list.length) {
+          throw new Error('오피넷 응답에 대구 유가 데이터가 없습니다. API 키를 확인해주세요.');
+        }
+
+        const updated = [];
+        for (const item of list) {
+          const price = Number(item.PRICE);
+          if (!Number.isFinite(price) || price <= 0) continue;
+          if (item.PRODCD === 'B027') {
+            state.fuels.gasoline.price = price;
+            state.fuels.hybrid.price = price;
+            updated.push(`휘발유 ${fmt(price)}원`);
+          } else if (item.PRODCD === 'D047') {
+            state.fuels.diesel.price = price;
+            updated.push(`경유 ${fmt(price)}원`);
+          } else if (item.PRODCD === 'K015') {
+            state.fuels.lpg.price = price;
+            updated.push(`LPG ${fmt(price)}원`);
+          }
+        }
+        if (!updated.length) {
+          throw new Error('휘발유/경유/LPG 제품 코드를 찾지 못했습니다.');
+        }
+        const today = new Date().toISOString().slice(0, 10).replace(/-/g, '.');
+        state.priceBase = `${today} 대구 실시간`;
+        saveState();
+        renderMeta();
+        renderRatesTable();
+        renderDistTable();
+        renderCalcResult();
+        setOpinetStatus(`✓ 실시간 반영 완료 (${updated.join(' / ')})`, 'ok');
+      } catch (err) {
+        const raw = err && err.message ? err.message : '알 수 없는 오류';
+        const hint = /Failed to fetch|NetworkError/i.test(raw)
+          ? ' (브라우저 CORS 제한으로 차단될 수 있습니다. 아래 오피넷 사이트에서 확인 후 직접 입력해주세요.)'
+          : '';
+        if (!silent) setOpinetStatus(raw + hint, 'err');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = prev; }
+      }
     }
 
     function updateKakaoKeyUI() {
@@ -2045,6 +2159,28 @@
       renderPresetChips();
     });
 
+    document.getElementById('btnFetchOpinet').addEventListener('click', () => fetchOpinetDaeguPrices(false));
+
+    document.getElementById('btnSaveOpinetKey').addEventListener('click', () => {
+      const key = document.getElementById('opinetApiKeyInput').value.trim();
+      if (!key) {
+        alert('오피넷 API 키를 입력해주세요.');
+        return;
+      }
+      state.opinetApiKey = key;
+      saveState();
+      updateOpinetKeyUI();
+      setOpinetStatus('API 키가 저장되었습니다. 실시간 대구 유가를 불러옵니다.', 'ok');
+      fetchOpinetDaeguPrices(false);
+    });
+
+    document.getElementById('btnClearOpinetKey').addEventListener('click', () => {
+      state.opinetApiKey = '';
+      saveState();
+      updateOpinetKeyUI();
+      setOpinetStatus('저장된 오피넷 API 키를 삭제했습니다.');
+    });
+
     // 카카오 API 이벤트
     document.getElementById('btnSaveKakaoKey').addEventListener('click', () => {
       const key = document.getElementById('kakaoApiKeyInput').value.trim();
@@ -2109,6 +2245,7 @@
     document.getElementById('tripDate').value = new Date().toISOString().slice(0, 10);
     renderPlaceHint('origin', originPlace);
     updateKakaoKeyUI();
+    updateOpinetKeyUI();
     updateKakaoMapLink();
     renderMeta();
     renderFuelPills();
@@ -2119,6 +2256,7 @@
     renderRatesTable();
     renderDistTable();
     renderHistory();
+    if (state.opinetApiKey) fetchOpinetDaeguPrices(true);
   </script>
 </body>
 </html>
