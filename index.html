@@ -642,7 +642,7 @@
       </div>
       <div class="header-meta">
         <div>적용기간: <strong id="metaPeriod">2026.12.01 ~ 12.31</strong></div>
-        <div>유가 기준: <strong id="metaPriceBase">2026.11 대구 평균</strong></div>
+        <div>유가 기준: <strong id="metaPriceBase">2026.12.23 기준 대구 평균</strong></div>
       </div>
     </header>
 
@@ -857,7 +857,7 @@
           <span>1. 월별 적용 기준 및 단가 입력</span>
           <div class="actions">
             <button class="btn btn-primary btn-sm" id="btnFetchOpinet">실시간 대구 유가 불러오기</button>
-            <button class="btn btn-outline btn-sm" id="btnResetRates">기본값(26.11 대구) 복원</button>
+            <button class="btn btn-outline btn-sm" id="btnResetRates">기본값(26.12.23 대구) 복원</button>
           </div>
         </div>
 
@@ -893,7 +893,7 @@
         <div class="form-grid" style="margin-bottom:14px;">
           <div class="form-group">
             <label for="cfgPriceBase">유가 기준월 메모</label>
-            <input type="text" id="cfgPriceBase" value="2026.11 대구 평균" />
+            <input type="text" id="cfgPriceBase" value="2026.12.23 기준 대구 평균" />
           </div>
           <div class="form-group">
             <label for="cfgPeriod">지원 적용기간</label>
@@ -1106,12 +1106,12 @@
     const DEFAULT_FUEL_CONFIG = {
       gasoline: {
         key: 'gasoline', label: '휘발유', unit: '원/L',
-        price: 1826.76, effOffice: 9, oilCost: 60000, oilCycle: 5000,
+        price: 1785, effOffice: 9, oilCost: 60000, oilCycle: 5000,
         effGov: 11.97
       },
       diesel: {
         key: 'diesel', label: '경유', unit: '원/L',
-        price: 1812.92, effOffice: 9, oilCost: 80000, oilCycle: 5000,
+        price: 1775, effOffice: 9, oilCost: 80000, oilCycle: 5000,
         effGov: 12.52
       },
       lpg: {
@@ -1126,7 +1126,7 @@
       },
       hybrid: {
         key: 'hybrid', label: '하이브리드', unit: '원/L',
-        price: 1826.76, effOffice: 15.37, oilCost: 60000, oilCycle: 5000
+        price: 1785, effOffice: 15.37, oilCost: 60000, oilCycle: 5000
       }
     };
 
@@ -1165,8 +1165,9 @@
                 dest: d.dest === '동우이앤씨' ? '동우씨엠' : d.dest
               }))
             : deepClone(DEFAULT_DISTANCES);
+          const isOldBase = !parsed.priceBase || parsed.priceBase === '2026.11 대구 평균';
           return {
-            priceBase: parsed.priceBase || '2026.11 대구 평균',
+            priceBase: isOldBase ? '2026.12.23 기준 대구 평균' : parsed.priceBase,
             period: parsed.period || '2026.12.01 ~ 12.31',
             kakaoApiKey: parsed.kakaoApiKey || '',
             opinetApiKey: parsed.opinetApiKey || '',
@@ -1177,7 +1178,7 @@
         }
       } catch (e) {}
       return {
-        priceBase: '2026.11 대구 평균',
+        priceBase: '2026.12.23 기준 대구 평균',
         period: '2026.12.01 ~ 12.31',
         kakaoApiKey: '',
         opinetApiKey: '',
@@ -2007,7 +2008,7 @@
       });
 
     document.getElementById('cfgPriceBase').addEventListener('change', (e) => {
-      state.priceBase = e.target.value.trim() || '2026.11 대구 평균';
+      state.priceBase = e.target.value.trim() || '2026.12.23 기준 대구 평균';
       saveState();
       renderMeta();
     });
@@ -2107,9 +2108,9 @@
     });
 
     document.getElementById('btnResetRates').addEventListener('click', () => {
-      if (!confirm('기준 단가를 2026년 11월 대구 평균 기본값으로 복원하시겠습니까?')) return;
+      if (!confirm('기준 단가를 2026년 12월 23일 기준 대구 평균 기본값으로 복원하시겠습니까?')) return;
       state.fuels = deepClone(DEFAULT_FUEL_CONFIG);
-      state.priceBase = '2026.11 대구 평균';
+      state.priceBase = '2026.12.23 기준 대구 평균';
       state.period = '2026.12.01 ~ 12.31';
       saveState();
       renderMeta();
