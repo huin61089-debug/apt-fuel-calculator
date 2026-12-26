@@ -1,11 +1,11 @@
 {
   "source": "opinet-github-actions",
   "region": "대구",
-  "updatedAt": "2026-12-25 14:29 KST",
-  "dateLabel": "2026.12.25",
+  "updatedAt": "2026-12-26 14:26 KST",
+  "dateLabel": "2026.12.26",
   "prices": {
-    "gasoline": 1820.88,
-    "diesel": 1814.76,
+    "gasoline": 1820.22,
+    "diesel": 1814.25,
     "lpg": 1208.44
   }
 }
